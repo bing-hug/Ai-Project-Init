@@ -2,7 +2,9 @@
 
 > 与 `AGENTS.md` 配套：AGENTS.md 管工程与流程，本文管视觉与尺寸。
 > AI 生成 UI 代码时按本文取值，不得自创颜色、字号、间距。
-> 本文是可替换的设计源：换一套设计 = 改本文 §1 → 同步 `uno.config.ts` / `src/style.css`，流程见 §1 末。
+> 本文是唯一真相源：换设计 = 改本文 §1 → 同步 `uno.config.ts`，流程见 §1 末。
+
+设计源：Coinbase 的「单一品牌色 + 纯白画布 + 三级灰表面 + 大字号低字重 + 等宽数字」。只取它的层级判断，不搬它的营销站结构（深色通栏、全站胶囊、响应式断点都不采用）。
 
 ---
 
@@ -11,9 +13,9 @@
 | 来源 | 谁在用 | 取值方式 |
 | --- | --- | --- |
 | Element Plus 主题变量 | EP 组件（按钮、输入框、表格、弹窗） | `var(--el-color-primary)` 等，**不要覆盖** |
-| UnoCSS 自定义类 | 自建容器、文字、背景 | `text-theme-color` / `bg-theme-color` / `page-bg-color` / `main-text-color` |
+| UnoCSS 自定义 token | 自建容器、文字、背景、状态色 | `text-ink` / `bg-theme-color` / `page-bg-color` / `text-success` |
 
-两者色值不同（EP 主色 `#409EFF`，UnoCSS 主题色 `#3AB4EC`）。这是现状，不是错误：
+两者色值不同（EP 主色 `#409EFF`，主题色 `#3AB4EC`）。这是现状，不是错误：
 **EP 组件内部保持 EP 默认，页面骨架与文案用 UnoCSS 类**。不要为了统一而改写 EP 主题变量。
 
 ---
@@ -22,62 +24,79 @@
 
 ### 颜色
 
-| Token | 值 | 用法 |
-| --- | --- | --- |
-| 主题色 | `#3AB4EC` | `text-theme-color` / `bg-theme-color` |
-| 页面底色 | `#F0F3F5` | `page-bg-color` |
-| 正文文字 | `#6D7479` | `main-text-color` |
-| EP 主色 | `#409EFF` | `--el-color-primary`（EP 组件自动） |
-| EP 成功 | `#67C23A` | `--el-color-success` |
-| EP 警告 | `#E6A23C` | `--el-color-warning` |
-| EP 错误 | `#F56C6C` | `--el-color-danger` |
-| EP 信息 | `#909399` | `--el-color-info` |
+| Token | 类名 | 值 | 用法 |
+| --- | --- | --- | --- |
+| 主题色 | `text-theme-color` / `bg-theme-color` | `#3AB4EC` | 唯一主动作色：主按钮、选中态、强调 |
+| 页面底色 | `page-bg-color` | `#F0F3F5` | 页面底，白卡浮在上面 |
+| 次级表面 | `bg-surface-strong` | `#EEF0F3` | 次按钮、标签底、表头 |
+| 描边 | `border-hairline` | `#DEE1E6` | 表格行、输入框、卡片分隔 |
+| 标题文字 | `text-ink` | `#0A0B0D` | 标题、关键数字 |
+| 正文文字 | `main-text-color` | `#6D7479` | 正文、表单标签 |
+| 辅助文字 | `text-muted` | `#7C828A` | 时间、场次名、说明 |
+| 成功 | `text-success` / `bg-success` | `#05B169` | **只用于签到成功**，不做装饰 |
+| 失败 | `text-danger` / `bg-danger` | `#CF202F` | **只用于核销失败 / 已签到**，不做装饰 |
+| 禁用 | `bg-disabled` | `#A8B8CC` | 按钮禁用底 |
+| EP 主色 | — | `#409EFF` | EP 组件自动，不改 |
+| EP 成功/警告/错误/信息 | — | `#67C23A` / `#E6A23C` / `#F56C6C` / `#909399` | EP 组件自动 |
 
-> 旧版本本文写的 `#52c41a` / `#faad14` / `#ff4d4f` 是 Ant Design 的色值，与本项目无关，已废弃。
-> 旧配置里的 `#2196f3` 与 `#3AB4EC` 是同义两色（`theme.colors` 与 `rules` 各写一份），已统一为 `#3AB4EC`。
+规则：
 
-除上表外**禁止在 `.vue` 里写 `#xxxxxx` 字面量**；确需新色值，先加进 `uno.config.ts` 再引用。
+- 除上表外**禁止在 `.vue` 里写 `#xxxxxx` 字面量**；确需新色值，先加进 `uno.config.ts` 的 `theme.colors`。
+- 绿与红是**状态色**，不是品牌色：页面装饰、图标强调一律用主题色，不用绿红。
+- 不做渐变、不做彩色阴影；层级只靠「白卡 + 灰底 + 细描边」。
 
 ### 字号与行高
 
-UnoCSS 的 `font-(\d+)` 和 `leading-(\d+)` 单位都是 **px**：
+UnoCSS 的 `font-(\d+)` 与 `leading-(\d+)` 单位都是 px。**只允许下面 6 档**：
 
-| 用途 | 类名 | 等价 |
-| --- | --- | --- |
-| 页面主标题 | `font-20` | 20px |
-| 区块标题 | `font-16` | 16px |
-| 正文 | `font-14` | 14px |
-| 辅助说明 | `font-12` | 12px |
-| 正文行高 | `leading-22` | 22px |
+| 用途 | 类名 | 字重 | 场景 |
+| --- | --- | --- | --- |
+| 超大判定字 | `font-48` + `leading-56` | 600 | 核销页成功/失败整屏只放这一行 |
+| 页面主标题 | `font-28` + `leading-36` | 600 | 预约页、打卡页、后台页标题 |
+| 区块标题 / 数字 | `font-20` + `leading-28` | 600 | 卡片标题、签到计数、时间 |
+| 正文 | `font-16` + `leading-24` | 400 | 表单标签、按钮文字 |
+| 辅助 | `font-14` + `leading-22` | 400 | 时间、场次名、次级说明 |
+| 说明 | `font-12` + `leading-18` | 400 | 页脚、极次级信息 |
 
-不使用 `text-sm` / `text-lg` 这类 preset 类，字号一律用 `font-N` 明确指定。
+- 不出现 `13px / 15px / 18px / 21px` 这类中间值。
+- 数字列（签到数、时间、统计）统一加 `tabular-nums`，避免跳动。
+- 中文标题用 600，不用 400——中文在 400 的大字号下会发虚，这是与 Coinbase 原稿的刻意差异。
 
 ### 间距
 
-- `-(\d+)` 系列数值即 px：`p-8` = 8px，`mt-16` = 16px，`gap-12` = 12px。
-- 推荐取值：`4 / 8 / 12 / 16 / 24 / 32`，优先 **4 的倍数**（8px 网格是上限建议，允许半格 4px）。
-- 不写 `p-[13px]` 这类任意值，用最近的规则值。
+- `-(\d+)` 系列即 px：`p-8` = 8px，`mt-16` = 16px，`gap-12` = 12px。
+- 推荐取值：`4 / 8 / 12 / 16 / 24 / 32`，优先 4 的倍数。
+- 不写 `p-[13px]` 这类任意值。
 
 ### 圆角、阴影
 
 | 用途 | 写法 | 值 |
 | --- | --- | --- |
-| 卡片 / 按钮 / 输入框 | `rounded-4` | 4px |
-| 大卡片 | `rounded-8` | 8px |
-| 胶囊 | `rounded-full` | 999px |
+| 卡片 | `rounded-8` | 8px |
+| 输入框 / 小按钮 / 图片 | `rounded-4` | 4px |
+| 主 CTA / 标签 | `rounded-full` | 999px |
 | 卡片阴影 | `shadow-sm` | 轻 |
 | 弹窗阴影 | `shadow-md` | 中 |
+
+### 快捷键
+
+| 类 | 等价 |
+| --- | --- |
+| `card-base` | `bg-white rounded-8 shadow-sm` |
+| `text-title` | `text-ink font-28 font-semibold leading-36` |
+| `text-meta` | `text-muted font-14 leading-22` |
+| `flex-center` / `flex-col-center` | 居中 |
 
 ### 落地契约：每个设计值只有一个落点
 
 | 设计值 | 唯一落点 | 生成 / 影响 |
 | --- | --- | --- |
-| 主题色 | `uno.config.ts` → `theme.colors['theme-color']` | `text-theme-color` / `bg-theme-color` / `border-theme-color` |
-| 页面底色 | `uno.config.ts` → `rules` 里的 `page-bg-color` | `page-bg-color` |
-| 正文文字 | `uno.config.ts` → `rules` 里的 `main-text-color` | `main-text-color` |
+| 全部颜色 token | `uno.config.ts` → `theme.colors` | `text-ink`、`bg-success`、`border-hairline`… |
+| 页面底色 | `uno.config.ts` → `rules` 的 `page-bg-color` | `page-bg-color` |
+| 正文文字 | `uno.config.ts` → `rules` 的 `main-text-color` | `main-text-color` |
 | 字号 / 行高 / 间距 / 圆角 / 宽高 | `uno.config.ts` → `rules` 的 `-(\d+)` 系列 | `font-14`、`p-8`、`rounded-4`…，单位 px |
 | 字体族 | `src/style.css` → `:root { font-family }` | 全局排版基线 |
-| 横屏与旋转基线 | `src/style.css` → `#app` + orientation 媒体查询 | 一般不动 |
+| `#app` 布局 | `src/style.css` → `#app` | 只做全屏定位，**不做屏幕旋转** |
 | EP 组件色 | 不改，用 EP 默认 | 要改需覆盖 `--el-color-primary`，单独立项 |
 
 三条硬约束：
@@ -88,12 +107,9 @@ UnoCSS 的 `font-(\d+)` 和 `leading-(\d+)` 单位都是 **px**：
 
 ### 换设计（重做本文件）的执行流程
 
-本文不是一次性文档：换一套设计时按下面 7 步走，AI 每次都照此执行。
-
-1. **先改本文件 §1 的 token 表**——它是唯一真相源，代码跟着文档走，不是反过来。
-2. **同步 `uno.config.ts`**：颜色进 `theme.colors`；语义色进 `rules`。字号/间距档位变化不用改 `rules`
-   （`-(\d+)` 与具体数值无关）。
-3. **只有字体变了才动 `src/style.css`** 的 `font-family`；`#app` 与横屏媒体查询属于布局基线，不属于设计变量。
+1. **先改本文件 §1 的 token 表**——它是唯一真相源，代码跟着文档走。
+2. **同步 `uno.config.ts`**：颜色进 `theme.colors`；语义色（`success` / `danger` / `disabled`）同样进 `theme.colors`，只有 `page-bg-color` / `main-text-color` 留在 `rules`。
+3. **只有字体变了才动 `src/style.css`** 的 `font-family`；`#app` 属于布局基线，不属于设计变量。
 4. **扫残留 hex**（项目根执行，输出必须为空）：
    ```powershell
    Get-ChildItem src -Recurse -Include *.vue,*.scss,*.css | Select-String -Pattern '#[0-9a-fA-F]{3,8}'
@@ -104,23 +120,26 @@ UnoCSS 的 `font-(\d+)` 和 `leading-(\d+)` 单位都是 **px**：
 
 ---
 
-## 2. 尺寸与适配（最容易出错）
+## 2. 尺寸与适配
 
-1. **设计稿两档**：手机稿 375、横屏大屏稿 1920。
-2. **px 构建时自动转 vw**：源码里按设计稿写 px，不要自己换算 vw。
-3. **1920 稿的页面必须放 `src/views/library/`**，转换器靠路径判断设计稿宽度；放错目录整页尺寸错位。
-4. 需要固定不缩放的尺寸（1px 边框、海报内定位）加 `keep-px` 类或使用 `*-pc.vue` 文件名。
-5. **没有响应式断点**。全站按 `100vw × 100vh` 自适应，不写 `@media (max-width: 768px)` 那类断点。
+1. **不锁横屏**：竖屏就是竖屏，不做 90° 旋转、不交换宽高；`index.html` 不声明 `screen-orientation`。同一套页面在横屏设备上就铺满横屏。
+2. **设计稿两档**：手机稿 375（默认）、大屏稿 1920（`src/views/library/` 下的页面）。
+3. **px 构建时自动转 vw**：源码里按设计稿写 px，不自己换算。
+4. **1920 稿的页面必须放 `src/views/library/`**，转换器靠路径判断设计稿宽度；放错目录整页尺寸错位。
+5. **需要固定不缩放的尺寸**（1px 边框、海报内定位）：加 `keep-px` 类，或用 `*-pc.vue` 文件名（整文件排除转换，按 px 原样渲染）。
+6. **没有响应式断点**：不写 `@media (max-width: 768px)`，宽高由 vw 换算自适应。
+7. **手机页允许纵向滚动**（预约表单、海报结果页）；一体机页按 `100vh` 构图不滚动，内容超出用内部滚动区。
 
 ---
 
 ## 3. 布局
 
-- **锁定横屏**：`#app` 由 `style.css` 控制在竖屏时旋转 90°，页面一律按横屏构图。
-- 页面根节点不要再写 `position: fixed; width: 100vw; height: 100vh`，`#app` 已经承担。
-- 不做竖屏长滚动页；内容超出用内部滚动区 + 隐藏滚动条（全局已隐藏）。
+- `#app` 已是 `position: fixed; width: 100%; height: 100%`，页面根节点不要再写全屏容器。
+- 手机页：单列，左右留白 16，卡片之间 12。
+- 一体机页：上下分区（场次名 / 主操作区 / 底部按钮），主操作区垂直居中。
+- 后台页：左侧导航 200 + 右侧内容区，内容区最大宽度不设限，表格自适应。
 - 刘海屏用 `pt-safe` / `pb-safe` / `p-safe`。
-- 三栏类布局优先用 UnoCSS：`flex` + `gap-N`，不用 float、不用 absolute 硬定位堆砌。
+- 三栏类布局用 `flex` + `gap-N`，不用 float、不用绝对定位堆叠。
 
 ---
 
@@ -132,26 +151,33 @@ UnoCSS 的 `font-(\d+)` 和 `leading-(\d+)` 单位都是 **px**：
 | 过渡（展开、切换） | 300ms | ease-in-out |
 | 复杂动画（页面转场） | 500ms | cubic-bezier(0.4, 0, 0.2, 1) |
 
-优先用 UnoCSS `transition` / `duration-300` 类；不要为单个元素写大段 keyframes。
+优先用 UnoCSS `transition` / `duration-300`；不要为单个元素写大段 keyframes。核销结果页用底色切换 + 缩放淡入，不做翻转、抖动这类花活。
 
 ---
 
-## 5. 图标与插图
+## 5. 图标
 
-- **图标包未安装**：`@element-plus/icons-vue` 不在依赖里，UnoCSS 的 `presetIcons()` 也没有配图标集，
-  `i-*` 类不生效。需要图标时先装包并按需注册，或手写内联 SVG；不要直接写 `<el-icon><Search /></el-icon>`。
-- 图标尺寸：行内 `font-16`，操作栏 `font-24`，空状态 `font-48`。
-- 空状态用 Element Plus `el-empty` 默认样式，不自制 SVG 插图。
+已安装两套，按场景选，不要混用：
+
+| 来源 | 用法 | 适用 |
+| --- | --- | --- |
+| `@iconify-json/tabler` | `i-tabler-scan`、`i-tabler-download`、`i-tabler-arrow-left` | 页面内图标、操作按钮、空状态 |
+| `@element-plus/icons-vue` | `import { Search } from '@element-plus/icons-vue'`，配 `<el-icon>` | EP 组件内部槽位（输入框前缀、按钮图标） |
+
+尺寸：行内 `font-16`，操作栏 `font-24`，空状态 `font-48`。图标颜色跟随 `text-*` 类，不单独写色。
+空状态优先 `el-empty` 默认样式，不自制 SVG 插图。
 
 ---
 
 ## 6. 组件视觉约束
 
-- 按钮：优先 `el-button`，圆形/文字按钮用其 `type` / `circle` / `text` 属性，不用 CSS 覆写。
-- 表格、表单、弹窗：一律用 EP 组件，不自制同类组件。
-- 卡片：`page-bg-color` 作页面底、白色卡片 `bg-white rounded-8 shadow-sm`。
-- 文字层级只允许上述 4 档字号，不要出现 13px / 15px / 18px 这类中间值。
-- 禁止内联 `style="..."`；动态值用 `:style`，静态值一律用 UnoCSS 类。
+- **按钮**：优先 `el-button`；主操作用 `type="primary"`，次操作用默认或 `plain`。触屏（一体机、手机）高度不低于 44px；核销页“继续扫”用 `rounded-full`。
+- **表格、表单、弹窗**：一律用 EP 组件，不自制同类组件。表头底 `bg-surface-strong`，行间 `border-hairline`，数字列右对齐并加 `tabular-nums`。
+- **卡片**：`card-base`（白底 + 8 圆角 + 轻阴影），不描边；需要区分时用 `border-hairline`。
+- **状态展示**：成功/失败用整块底色 + 白字（`bg-success` / `bg-danger`），不只改文字颜色。
+- **文字层级**：只用 §1 的 6 档字号，不出现中间值。
+- **禁止内联 `style="..."`**；动态值用 `:style`，静态值一律用 UnoCSS 类。
+- **禁止**渐变、拟物阴影、玻璃拟态、彩色边框光晕。
 
 ---
 
@@ -160,9 +186,11 @@ UnoCSS 的 `font-(\d+)` 和 `leading-(\d+)` 单位都是 **px**：
 - [ ] 没有写死 hex 色值（除 token 表）
 - [ ] 一个设计值只有一个落点：改色只改 `uno.config.ts`
 - [ ] `src/` 下无 hex 字面量（§1 第 4 步的扫描命令输出为空）
-- [ ] 字号只用 `font-12/14/16/20`
+- [ ] 字号只用 `font-12/14/16/20/28/48`
 - [ ] 间距是 4 的倍数，且用 `p-N` / `m-N` 而非任意值
+- [ ] 没有写屏幕旋转、没有假设横屏
 - [ ] 1920 设计稿页面在 `src/views/library/` 下
 - [ ] 没写响应式断点
-- [ ] 没使用 `i-*` 图标类或未安装的图标组件
+- [ ] 图标用 `i-tabler-*` 或 `@element-plus/icons-vue`，没有用未安装的图标集
 - [ ] 没写内联 `style`
+- [ ] 绿/红只出现在签到状态上，没有当装饰用

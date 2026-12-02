@@ -1,7 +1,7 @@
 /* ============================================================
  * 全局样式：只承载「布局 + 排版基线」
  * 设计色值统一在 uno.config.ts，本文件不出现任何色值字面量。
- * 改设计时：色/字号/圆角改 uno.config.ts，字体族与横屏基线改这里。
+ * 改设计时：色/字号/圆角改 uno.config.ts，字体族与布局基线改这里。
  * ============================================================ */
 
 :root {
@@ -36,40 +36,7 @@ body {
   margin: 0;
 }
 
-@media screen and (orientation: portrait) {
-  /* 竖屏：整体旋转 90°，交换宽高 */
-  #app {
-    position: absolute;
-    width: 100vh;
-    height: 100vw;
-    top: 0;
-    left: 100vw;
-    -webkit-transform: rotate(90deg);
-    -moz-transform: rotate(90deg);
-    -ms-transform: rotate(90deg);
-    transform: rotate(90deg);
-    transform-origin: 0% 0%;
-  }
-  .top {
-    width: 100%;
-    height: 60px;
-  }
-}
-
-@media screen and (orientation: landscape) {
-  /* 横屏：铺满视口 */
-  #app {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100vw;
-    height: 100vh;
-  }
-  .top {
-    width: 100%;
-    height: 60px;
-  }
-}
+/* 不锁横屏：竖屏就是竖屏，不做旋转，宽高由 100vw/100vh + px→vw 自适应 */
 
 /* 全局隐藏滚动条 */
 * {

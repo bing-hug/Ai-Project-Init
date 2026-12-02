@@ -32,7 +32,7 @@ export default defineConfig(({ mode }: ConfigEnv): UserConfig => {
         '@': path.resolve(__dirname, './src')
       }
     },
-    css:{
+    css: {
       postcss: {
         plugins: [
           postcsspxtoviewport({
@@ -46,11 +46,8 @@ export default defineConfig(({ mode }: ConfigEnv): UserConfig => {
               //van是375
               if (filePath.indexOf('van') > 0) {
                 num = 375
-              } else if (
-                filePath.indexOf('/views/library/') > 0 ||
-                filePath.indexOf('uno.css') > 0
-              ) {
-                // 图书馆首页为 1920×1080 横屏设计稿（含 UnoCSS 生成的样式）
+              } else if (filePath.indexOf('/views/library/') > 0) {
+                // 1920×1080 大屏稿页面（library 目录）
                 num = 1920
               }
               return num
@@ -92,7 +89,7 @@ export default defineConfig(({ mode }: ConfigEnv): UserConfig => {
               /src\/views\/.*\/.*pc-/,
               /src\/views\/.*\/.*-pc*/,
               /node_modules\/@wangeditor\/editor/,
-              /src\/components\/.*-pc*/,
+              /src\/components\/.*-pc*/
             ],
             /**
              * (Array or Regexp) 如果设置了include，那将只有匹配到的文件才会被转换，例如只转换 'src/mobile' 下的文件 (include: /\/src\/mobile\//)

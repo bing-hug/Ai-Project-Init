@@ -13,7 +13,15 @@ export default defineConfig({
   presets: [
     presetWind3(),
     presetAttributify(),
-    presetIcons(),
+    // 图标：@iconify-json/tabler 已安装，i-tabler-* 按需生成；Element Plus 图标单独走 @element-plus/icons-vue
+    presetIcons({
+      scale: 1,
+      warn: true,
+      extraProperties: {
+        display: 'inline-block',
+        'vertical-align': 'middle'
+      }
+    }),
     presetTypography(),
     presetWebFonts({
       fonts: {
@@ -24,7 +32,20 @@ export default defineConfig({
   transformers: [transformerDirectives(), transformerVariantGroup()],
   theme: {
     colors: {
-      'theme-color': '#3AB4EC'
+      // 品牌色：唯一主动作色，承担所有主按钮与强调
+      'theme-color': '#3AB4EC',
+      // 表面层级：白卡 → 页面底 → 次级面
+      'surface-strong': '#EEF0F3',
+      // 描边：表格行、输入框、卡片分隔
+      hairline: '#DEE1E6',
+      // 文字层级：标题 → 正文 → 辅助
+      ink: '#0A0B0D',
+      muted: '#7C828A',
+      // 语义色：只表示签到状态，不做装饰
+      success: '#05B169',
+      danger: '#CF202F',
+      // 禁用态
+      disabled: '#A8B8CC'
     }
   },
   shortcuts: [
@@ -33,6 +54,18 @@ export default defineConfig({
     },
     {
       'flex-col-center': 'flex flex-col items-center justify-center'
+    },
+    // 卡片：白底 + 8 圆角 + 轻阴影，不描边
+    {
+      'card-base': 'bg-white rounded-8 shadow-sm'
+    },
+    // 标题：最深文字 + 28 + 半粗
+    {
+      'text-title': 'text-ink font-28 font-semibold leading-36'
+    },
+    // 辅助信息：浅文字 + 14
+    {
+      'text-meta': 'text-muted font-14 leading-22'
     }
   ],
   rules: [

@@ -56,7 +56,7 @@
 src/
   main.ts           入口，只做挂载
   App.vue           根组件
-  style.css         全局样式（横竖屏适配、隐藏滚动条、#app 全屏定位）
+  style.css         全局样式（字体基线、隐藏滚动条、#app 全屏定位，不做屏幕旋转）
   router/index.ts   路由表，hash 模式
   stores/           Pinia 根实例 + modules/useXxx.ts
   types/index.ts    全局类型（注意：是 types，不是 typings）
@@ -120,10 +120,10 @@ types/              unplugin 自动生成的 auto-imports.d.ts 等，**禁止手
 | 命中条件 | 设计稿宽度 |
 | --- | --- |
 | 默认 | 375（手机竖屏稿） |
-| 路径含 `/views/library/` | **1920**（横屏大屏稿） |
-| 路径含 `uno.css` | 1920 |
+| 路径含 `/views/library/` | **1920**（大屏稿） |
 
 **新增 1920 大屏页面必须放在 `src/views/library/` 下**，放错目录尺寸整体错位。
+**不再按 `uno.css` 分流**：UnoCSS 生成的工具类一律按 375 换算；1920 页面靠目录或 `*-pc.vue` 文件名拿到自己的基准。
 
 ### 5.3 保留 px 不转换
 
@@ -143,6 +143,15 @@ types/              unplugin 自动生成的 auto-imports.d.ts 等，**禁止手
 | `text-theme-color` / `bg-theme-color` | `#3AB4EC` | 主题色（唯一来源 `theme.colors['theme-color']`） |
 | `page-bg-color` | `#F0F3F5` | 页面底色 |
 | `main-text-color` | `#6D7479` | 正文文字 |
+| `bg-surface-strong` | `#EEF0F3` | 次按钮、标签底、表头 |
+| `border-hairline` | `#DEE1E6` | 表格行、输入框描边 |
+| `text-ink` | `#0A0B0D` | 标题、关键数字 |
+| `text-muted` | `#7C828A` | 时间、场次名、说明 |
+| `text-success` / `bg-success` | `#05B169` | **只用于签到成功** |
+| `text-danger` / `bg-danger` | `#CF202F` | **只用于核销失败 / 已签到** |
+| `bg-disabled` | `#A8B8CC` | 按钮禁用底 |
+
+绿与红是状态色，不是品牌色：装饰、强调一律用主题色。
 
 `theme-color` 只在 `theme.colors` 里定义一次（`rules` 里没有同名类），所以裸 `theme-color`
 **不产出任何样式**：文字用 `text-theme-color`，背景用 `bg-theme-color`。
@@ -160,19 +169,20 @@ types/              unplugin 自动生成的 auto-imports.d.ts 等，**禁止手
 | --- | --- | --- |
 | 主题色 | `uno.config.ts` → `theme.colors['theme-color']` | `.vue` 里的 hex 字面量 |
 | 页面底色 / 正文色 | `uno.config.ts` → `rules` 的 `page-bg-color` / `main-text-color` | 组件内 `:style` |
-| 字体族 | `src/style.css` → `:root` | `#app` 布局与横屏媒体查询 |
+| 字体族 | `src/style.css` → `:root` | `#app` 布局基线（不做屏幕旋转） |
 | 字号 / 间距档位 | `DESIGN.md` 的 token 表 + 使用处 | `rules` 的 `-(\d+)` 定义（与数值无关） |
 
 完整流程与验收（7 步，含 hex 扫描命令和 `npm run build`）见 `DESIGN.md` §1 末尾，交付时贴命令输出。
 
 ---
 
-## 6. 布局前提：锁定横屏
+## 6. 布局前提：不锁横屏
 
-- `index.html` 声明 `screen-orientation=landscape`；
-- `style.css` 在竖屏时把 `#app` 旋转 90° 并交换宽高。
+- `index.html` 不再声明 `screen-orientation`；
+- `style.css` 不做任何旋转，`#app` 只是全屏定位。
 
-因此：**所有页面按横屏设计**，不写需要竖屏滚动的长页面，不写响应式断点（宽高由 vw 换算自适应）。
+因此：**竖屏就是竖屏、横屏就是横屏**，宽高由 `100vw/100vh` + px→vw 换算自适应，不写响应式断点。
+手机页允许纵向滚动；一体机页按 `100vh` 构图，超出内容用内部滚动区。
 `#app` 已是 `position: fixed; width: 100%; height: 100%`，页面内不要再套全屏容器。
 全局滚动条已隐藏，滚动区用 UnoCSS 的 overflow 类。
 
@@ -308,7 +318,7 @@ export const useXxxStore = defineStore('xxx', () => {
 - [ ] `npm run build` 成功（内含 `vue-tsc -b`，类型错直接失败）
 - [ ] `npx eslint .` 无 error
 - [ ] 无 `any`、无未使用变量、无 `enum`、无 `@ts-ignore`
-- [ ] 未使用未安装的库（VueUse / EP 图标）
+- [ ] 未使用未安装的库；图标只用 `i-tabler-*`（@iconify-json/tabler）或 `@element-plus/icons-vue`
 - [ ] 新增页面已挂进路由，`npm run dev` 能打开
 - [ ] 单文件 ≤ 200 行，组件名符合命名规则
 - [ ] 样式不写死色值，1920 大屏页位于 `src/views/library/`
