@@ -3,11 +3,27 @@ spring:
     name: aiproject-init-service
   profiles:
     active: local
+  data:
+    mongodb:
+      uri: ${MONGO_URI:mongodb://localhost:27017/xuanke}
+  servlet:
+    multipart:
+      max-file-size: 30MB
+      max-request-size: 40MB
 
 server:
   port: ${SERVER_PORT:8080}
   shutdown: graceful
+  tomcat:
+    connection-timeout: 200s
 
 logging:
   level:
     com.aiproject.init: INFO
+
+app:
+  jwt-secret: ${APP_JWT_SECRET:xuanke-annual-meeting-2026-hs256-secret-key-change-me}
+  token-ttl-hours: 8
+  storage-root: ${APP_STORAGE_ROOT:./data/uploads}
+  public-base-url: ${APP_PUBLIC_BASE_URL:http://localhost:5170}
+  seed-password: ${APP_SEED_PASSWORD:admin123456}

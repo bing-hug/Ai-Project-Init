@@ -18,6 +18,9 @@ backend/.m2-repository/
 .agents/
 .codex/
 
+# 后端数据
+backend/service/data/*
+
 # 前端构建产物与依赖
 frontend/node_modules/
 frontend/dist/

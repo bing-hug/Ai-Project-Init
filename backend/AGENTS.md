@@ -94,8 +94,8 @@ backend/
 
 ## 4. 硬性规则
 
-1. **所有对外接口都在 `/api` 前缀下**
-   Controller 写 `@RequestMapping("/api/<feature>")`。不要为了"好看"去掉 `/api`，前端与 Nginx 都按这个前缀转发。
+1. **所有对外接口都走单入口 `/xuankeApi`**
+   只有一个 `@RequestMapping("/xuankeApi")` 的 Controller，按 `cmd` + `mode` 分发到业务层。不要新增第二个对外路径，前端与 Nginx 都按这个入口原样转发。
 2. **响应必须是 `ApiResponse<T>`**
    字段固定 `result / code / msg / data`，前端 `src/request/type.ts` 按这个结构解包。**禁止单方面改字段名或类型**，要改先同步前端。
 3. **禁止裸返回**
@@ -224,7 +224,7 @@ backend/
 一个后端任务算完成 = 以下全部通过，并贴原始输出：
 
 - [ ] `mvn -B clean package` 成功（编译 + 测试都过）
-- [ ] 新接口路径以 `/api` 开头，返回 `ApiResponse`，字段是 `result / code / msg / data`
+- [ ] 新接口挂在 `/xuankeApi` 的 `cmd/mode` 分支下，返回 `ApiResponse`，字段是 `result / code / msg / data`
 - [ ] 失败场景返回对应 HTTP 状态码，`msg` 是中文可读文案，不出现堆栈
 - [ ] 不存在的路径返回统一 JSON，不是 Whitelabel 页面
 - [ ] 没有字段注入、没有 `System.out`、没有未使用的依赖和 import

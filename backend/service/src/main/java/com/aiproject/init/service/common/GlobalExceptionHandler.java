@@ -1,6 +1,7 @@
 package com.aiproject.init.service.common;
 
 import com.aiproject.init.contract.common.ApiResponse;
+import com.aiproject.init.service.poster.AiImageException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
@@ -52,6 +53,13 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.METHOD_NOT_ALLOWED)
                 .body(ApiResponse.error(HttpStatus.METHOD_NOT_ALLOWED.value(),
                         "请求方法不支持: " + ex.getMethod()));
+    }
+
+    @ExceptionHandler(AiImageException.class)
+    public ResponseEntity<ApiResponse<Void>> handleAiImage(AiImageException ex) {
+        log.warn("AI 出图失败：{}", ex.getMessage());
+        return ResponseEntity.status(HttpStatus.BAD_GATEWAY)
+                .body(ApiResponse.error(HttpStatus.BAD_GATEWAY.value(), ex.getMessage()));
     }
 
     @ExceptionHandler(Exception.class)

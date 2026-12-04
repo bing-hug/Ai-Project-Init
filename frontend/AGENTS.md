@@ -217,9 +217,9 @@ export const useXxxStore = defineStore('xxx', () => {
 ## 9. 请求
 
 - axios 只允许出现在 `src/api/`。
-- 开发代理：`/api` → `VITE_API_PROXY_TARGET`（默认 `http://localhost:8080`），**必须原样转发**，
-  不做 rewrite。后端接口本身就以 `/api` 开头，删前缀会 404。
-  **代码里只写 `/api/xxx`**，不要拼域名、不要写 `http://`；生产由 Nginx 同源转发。
+- 开发代理：`/xuankeApi` → `VITE_API_PROXY_TARGET`（默认 `http://localhost:8080`），**必须原样转发**，
+  不做 rewrite。后端只有一个入口 `/xuankeApi?cmd=&mode=`，删前缀会 404。
+  **代码里只写 `/xuankeApi`**，参数由 `src/api/annual.ts` 统一拼，不要拼域名、不要写 `http://`；生产由 Nginx 同源转发。
 - 函数必须有明确返回类型，响应结构定义在 `src/types/index.ts`。
 - 异步必须有 `try/catch` 或 `.catch()`；错误提示面向用户，不透出堆栈。
 

@@ -1,0 +1,232 @@
+package com.aiproject.init.service.web;
+
+import com.aiproject.init.contract.health.IHealthFacade;
+import com.aiproject.init.service.auth.AdminManageService;
+import com.aiproject.init.service.auth.AuthInterceptor;
+import com.aiproject.init.service.auth.AuthService;
+import com.aiproject.init.service.auth.JwtService.AuthUser;
+import com.aiproject.init.service.booking.BookingService;
+import com.aiproject.init.service.common.BizException;
+import com.aiproject.init.service.event.EventDoc;
+import com.aiproject.init.service.event.EventService;
+import com.aiproject.init.service.file.FileStore;
+import com.aiproject.init.service.poster.PosterService;
+import com.aiproject.init.service.settings.SettingsService;
+import com.aiproject.init.service.signin.SigninService;
+import com.google.zxing.BarcodeFormat;
+import com.google.zxing.EncodeHintType;
+import com.google.zxing.qrcode.QRCodeWriter;
+import com.google.zxing.qrcode.decoder.ErrorCorrectionLevel;
+import jakarta.servlet.http.HttpServletRequest;
+import java.io.ByteArrayOutputStream;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.stereotype.Component;
+import org.springframework.web.multipart.MultipartFile;
+
+/**
+ * 单入口分发：cmd 定业务域、mode 定动作。未知组合一律 404 信封。
+ */
+@Component
+public class ApiRouter {
+
+    private final IHealthFacade healthFacade;
+    private final AuthService authService;
+    private final AdminManageService adminManageService;
+    private final EventService eventService;
+    private final BookingService bookingService;
+    private final SigninService signinService;
+    private final PosterService posterService;
+    private final SettingsService settingsService;
+    private final FileStore fileStore;
+
+    public ApiRouter(IHealthFacade healthFacade, AuthService authService,
+            AdminManageService adminManageService, EventService eventService,
+            BookingService bookingService, SigninService signinService,
+            PosterService posterService, SettingsService settingsService, FileStore fileStore) {
+        this.healthFacade = healthFacade;
+        this.authService = authService;
+        this.adminManageService = adminManageService;
+        this.eventService = eventService;
+        this.bookingService = bookingService;
+        this.signinService = signinService;
+        this.posterService = posterService;
+        this.settingsService = settingsService;
+        this.fileStore = fileStore;
+    }
+
+    public Object dispatch(String cmd, String mode, Map<String, String> params,
+            Map<String, Object> body, MultipartFile file, HttpServletRequest request) {
+        ApiCall call = new ApiCall(params, body, file, request);
+        String key = (cmd == null ? "" : cmd) + "." + (mode == null ? "" : mode);
+        return switch (key) {
+            case "system.health" -> healthFacade.health();
+            case "auth.login" -> authService.login(call.text("username"), call.text("password"));
+            case "auth.me" -> authService.me(call.authUser());
+            case "auth.changePassword" -> {
+                authService.changePassword(call.authUser(), call.text("oldPassword"), call.text("newPassword"));
+                yield Map.of("changed", true);
+            }
+            case "auth.logout" -> Map.of("ok", true);
+
+            case "event.list" -> eventService.list();
+            case "event.detail" -> eventService.detail(call.text("eventId"));
+            case "event.create" -> eventService.create(call.body());
+            case "event.update" -> eventService.update(call.body());
+            case "event.bookingQr" -> bookingQr(call.text("eventId"));
+
+            case "booking.create" -> bookingService.create(call.body());
+            case "booking.list" -> bookingService.list(call.text("eventId"), call.text("keyword"),
+                    call.text("signed"), call.intValue("page", 1), call.intValue("size", 20));
+            case "booking.detail" -> bookingService.detail(call.text("bookingId"));
+            case "booking.remove" -> {
+                bookingService.remove(call.text("bookingId"));
+                yield Map.of("removed", true);
+            }
+            case "booking.export" -> exportBookings(call.text("eventId"));
+
+            case "signin.scan" -> signinService.scan(call.text("code"), call.text("eventId"));
+
+            case "poster.templateList" -> posterService.templateList(!call.bool("all", false));
+            case "poster.create" -> posterService.create(call.text("eventId"), call.text("templateId"), file);
+            case "poster.groupCreate" -> posterService.groupCreate(call.text("eventId"));
+            case "poster.list" -> posterService.list(call.text("eventId"), call.text("kind"));
+            case "poster.delete" -> {
+                posterService.delete(call.text("posterId"));
+                yield Map.of("removed", true);
+            }
+            case "poster.templateSave" -> posterService.templateSave(call.body());
+            case "poster.configGet" -> settingsService.get();
+            case "poster.configSave" -> settingsService.save(call.text("provider"), call.text("model"),
+                    call.text("apiKey"), call.text("baseUrl"));
+            case "poster.providerSave" -> settingsService.saveProvider(call.body());
+            case "poster.providerActivate" -> settingsService.activateProvider(call.text("providerId"));
+            case "poster.providerDelete" -> {
+                settingsService.deleteProvider(call.text("providerId"));
+                yield Map.of("removed", true);
+            }
+
+            case "file.image" -> image(call.text("id"));
+
+            case "admin.list" -> adminManageService.list();
+            case "admin.create" -> adminManageService.create(call.text("username"), call.text("password"),
+                    call.text("role"));
+            case "admin.updateRole" -> adminManageService.updateRole(call.text("id"), call.text("role"));
+            case "admin.resetPassword" -> {
+                adminManageService.resetPassword(call.text("id"), call.text("newPassword"));
+                yield Map.of("ok", true);
+            }
+            case "admin.setEnabled" -> adminManageService.setEnabled(call.text("id"),
+                    call.bool("enabled", true));
+
+            default -> throw BizException.notFound("接口不存在: " + key);
+        };
+    }
+
+    private Object image(String publicId) {
+        FileStore.StoredFile stored = fileStore.load(publicId);
+        return ResponseEntity.ok()
+                .contentType(MediaType.parseMediaType(stored.contentType()))
+                .header(HttpHeaders.CACHE_CONTROL, "public, max-age=604800, immutable")
+                .body(stored.bytes());
+    }
+
+    private Object bookingQr(String eventId) {
+        EventDoc event = eventService.mustFind(eventId);
+        String content = eventService.publicUrl("/#/booking?eventId=" + event.id);
+        try {
+            Map<EncodeHintType, Object> hints = new LinkedHashMap<>();
+            hints.put(EncodeHintType.CHARACTER_SET, "UTF-8");
+            hints.put(EncodeHintType.ERROR_CORRECTION, ErrorCorrectionLevel.M);
+            hints.put(EncodeHintType.MARGIN, 2);
+            var matrix = new QRCodeWriter().encode(content, BarcodeFormat.QR_CODE, 720, 720, hints);
+            BufferedImage image = new BufferedImage(720, 720, BufferedImage.TYPE_INT_RGB);
+            for (int y = 0; y < 720; y++) {
+                for (int x = 0; x < 720; x++) {
+                    image.setRGB(x, y, matrix.get(x, y) ? 0x000000 : 0xFFFFFF);
+                }
+            }
+            ByteArrayOutputStream out = new ByteArrayOutputStream();
+            ImageIO.write(image, "png", out);
+            return ResponseEntity.ok()
+                    .contentType(MediaType.IMAGE_PNG)
+                    .header(HttpHeaders.CONTENT_DISPOSITION,
+                            "inline; filename=\"booking-" + event.id + ".png\"")
+                    .body(out.toByteArray());
+        } catch (Exception ex) {
+            throw new IllegalStateException("预约二维码生成失败", ex);
+        }
+    }
+
+    private Object exportBookings(String eventId) {
+        byte[] bytes = bookingService.export(eventId);
+        return ResponseEntity.ok()
+                .contentType(MediaType.parseMediaType(
+                        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
+                .header(HttpHeaders.CONTENT_DISPOSITION,
+                        "attachment; filename=\"bookings-" + eventId + ".xlsx\"")
+                .body(bytes);
+    }
+
+    /**
+     * 一次调用的入参：query + JSON body + 上传文件 + 登录人。
+     */
+    public static class ApiCall {
+
+        private final Map<String, String> params;
+        private final Map<String, Object> body;
+        private final MultipartFile file;
+        private final HttpServletRequest request;
+
+        ApiCall(Map<String, String> params, Map<String, Object> body, MultipartFile file,
+                HttpServletRequest request) {
+            this.params = params == null ? Map.of() : params;
+            this.body = body == null ? Map.of() : body;
+            this.file = file;
+            this.request = request;
+        }
+
+        public Map<String, Object> body() {
+            return body;
+        }
+
+        public String text(String name) {
+            Object value = body.get(name);
+            if (value == null) {
+                value = params.get(name);
+            }
+            return value == null ? null : String.valueOf(value);
+        }
+
+        public int intValue(String name, int fallback) {
+            String value = text(name);
+            if (value == null || value.isBlank()) {
+                return fallback;
+            }
+            try {
+                return Integer.parseInt(value.trim());
+            } catch (NumberFormatException ex) {
+                return fallback;
+            }
+        }
+
+        public boolean bool(String name, boolean fallback) {
+            String value = text(name);
+            return value == null ? fallback : Boolean.parseBoolean(value);
+        }
+
+        public AuthUser authUser() {
+            Object value = request.getAttribute(AuthInterceptor.ATTR_USER);
+            if (value instanceof AuthUser user) {
+                return user;
+            }
+            throw BizException.unauthorized("请先登录");
+        }
+    }
+}
+

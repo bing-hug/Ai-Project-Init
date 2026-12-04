@@ -1,4 +1,5 @@
 import { defineConfig, loadEnv, type ConfigEnv, type UserConfig } from 'vite'
+import basicSsl from '@vitejs/plugin-basic-ssl'
 import UnoCSS from 'unocss/vite'
 import vue from '@vitejs/plugin-vue'
 import AutoImport from 'unplugin-auto-import/vite'
@@ -85,6 +86,10 @@ export default defineConfig(({ mode }: ConfigEnv): UserConfig => {
              * 如果传入的值是一个数组，那么数组里的值必须为正则
              */
             exclude: [
+              // 后台是 1920 桌面稿，保持真实像素，不随视口缩放
+              /src\/views\/library\//,
+              // 大屏打卡页同样是桌面稿，按 16:9 大屏保持像素
+              /src\/views\/kiosk\//,
               /node_modules\/element-plus/,
               /src\/views\/.*\/.*pc-/,
               /src\/views\/.*\/.*-pc*/,
@@ -107,6 +112,7 @@ export default defineConfig(({ mode }: ConfigEnv): UserConfig => {
       }
     },
     plugins: [
+      basicSsl(),
       vue(),
       UnoCSS(),
       AutoImport({
@@ -120,11 +126,15 @@ export default defineConfig(({ mode }: ConfigEnv): UserConfig => {
     ],
     server: {
       port: 5170,
+      // 让同一局域网里的手机能打开二维码里的地址
+      host: true,
       proxy: {
-        // 后端本身就以 /api 开头，这里不能再 rewrite，否则 /api/health 会变成 /health 而 404
-        '/api': {
+        // 后端本身就以 /xuankeApi 开头，这里不能再 rewrite，否则会 404
+        '/xuankeApi': {
           target: apiTarget,
-          changeOrigin: true
+          changeOrigin: true,
+          // 海报与大合照是同步长请求，代理不能提前断开
+          proxyTimeout: 190000
         }
       }
     },
@@ -133,3 +143,4 @@ export default defineConfig(({ mode }: ConfigEnv): UserConfig => {
     }
   }
 })
+

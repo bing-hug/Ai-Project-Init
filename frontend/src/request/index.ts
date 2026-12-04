@@ -8,12 +8,12 @@ import axios from 'axios'
 import type { ApiResponse, AxiosStatic } from './type.ts'
 import { ElMessage } from 'element-plus'
 
-// 统一前缀：开发期由 Vite 代理、生产由 Nginx 转发，前后端都保持 /api，不做前缀增删
-const baseURL = import.meta.env.VITE_API_BASE_URL || '/api'
+// 统一前缀：开发期由 Vite 代理、生产由 Nginx 转发，前后端都保持 /xuankeApi，不做前缀增删
+const baseURL = import.meta.env.VITE_API_BASE_URL || '/xuankeApi'
 
 const http = axios.create({
   baseURL,
-  timeout: 30000
+  timeout: 180000
 }) as AxiosStatic
 
 function showError(msg: string): void {
@@ -31,6 +31,13 @@ const handleRequestError = (error: unknown) => {
     } else if (typedError.message === 'Network Error') {
       showError('网络开小差啦，请稍后重试~')
     } else {
+      if (typedError.response?.status === 401) {
+        localStorage.removeItem('xuanke-token')
+        localStorage.removeItem('xuanke-user')
+        if (location.hash.indexOf('#/admin') === 0) {
+          location.hash = '#/admin/login'
+        }
+      }
       const apiMessage = typedError.response?.data?.msg
       showError(apiMessage || '服务器繁忙，请稍后重试')
     }
@@ -42,6 +49,10 @@ const handleRequestError = (error: unknown) => {
 }
 
 http.interceptors.request.use((config: InternalAxiosRequestConfig) => {
+  const token = localStorage.getItem('xuanke-token')
+  if (token) {
+    config.headers.set('Authorization', 'Bearer ' + token)
+  }
   return config
 }, handleRequestError)
 
@@ -121,3 +132,7 @@ http.DELETE = async <T>(
 }
 
 export default http
+
+
+
+

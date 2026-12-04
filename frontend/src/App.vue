@@ -1,7 +1,7 @@
 <script setup lang="ts"></script>
 
 <template>
-  <div>这是测试</div>
+  <router-view />
 </template>
 
 <style scoped></style>

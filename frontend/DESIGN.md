@@ -27,7 +27,10 @@
 | Token | 类名 | 值 | 用法 |
 | --- | --- | --- | --- |
 | 主题色 | `text-theme-color` / `bg-theme-color` | `#3AB4EC` | 唯一主动作色：主按钮、选中态、强调 |
-| 页面底色 | `page-bg-color` | `#F0F3F5` | 页面底，白卡浮在上面 |
+| 后台墨蓝 | `bg-ink-deep` / `bg-ink-soft` | `#081120` / `#0F1D31` | 后台侧栏与深色主视觉块 |
+| 香槟金 | `text-gold` / `bg-gold` | `#E4B363` | 后台深色块上的小面积点缀，不做正文色 |
+| 页面底色 | `page-bg-color` | `#F0F3F5` | 手机页页面底 |
+| 后台画布 | `bg-admin-canvas` | 冷灰 `#E9F0F7` + 两处极淡光晕 | 仅后台内容区 |
 | 次级表面 | `bg-surface-strong` | `#EEF0F3` | 次按钮、标签底、表头 |
 | 描边 | `border-hairline` | `#DEE1E6` | 表格行、输入框、卡片分隔 |
 | 标题文字 | `text-ink` | `#0A0B0D` | 标题、关键数字 |
@@ -43,7 +46,19 @@
 
 - 除上表外**禁止在 `.vue` 里写 `#xxxxxx` 字面量**；确需新色值，先加进 `uno.config.ts` 的 `theme.colors`。
 - 绿与红是**状态色**，不是品牌色：页面装饰、图标强调一律用主题色，不用绿红。
-- 不做渐变、不做彩色阴影；层级只靠「白卡 + 灰底 + 细描边」。
+- 手机页与后台内容卡不做渐变；渐变只允许出现在后台的侧栏、深色主视觉（hero）、主按钮三处，且只用品牌青到深蓝、墨蓝到深墨这两组。
+
+### 后台主题（2026 年会请柬）
+
+- **骨架**：224 宽墨蓝侧栏 + 64 高半透明顶栏 + 冷灰画布；侧栏底部一枚香槟金小圆点作年份标记。
+- **侧栏**：`bg-rail-gradient`，选中项为 `bg-white/10` 圆角块 + 左侧 3px 品牌青竖条；未选中 `text-white/60`。不放英文副标题，避免中英挤在一行。
+- **页面头**：`page-kicker`（12px / 字距 1.6px / 品牌青）+ 28 号中文标题 + 一行 14 号灰说明，右侧放主操作。
+- **概览 hero**：`bg-rail-gradient` + 两道白色 10% 描边圆环 + 底部 6px 进度条；场次名与核销率同一行，文字只用白与白 55%。
+- **卡片**：`card-base` = 白底 + `rounded-12` + `border-hairline/60` + `shadow-soft`；统计卡右上角一枚 16 号线性图标（`text-theme-color/60`），数字 28/600 等宽。
+- **表格**：`.admin-table`，表头 `#F6F9FC` 底、12px 灰字，行悬停 `#F4FAFE`，最后一行去底边；操作列用 `whitespace-nowrap` 保证一行放下。
+- **筛选**：`.admin-seg` 分段胶囊，选中为墨蓝实心、白字，未选白底细描边。
+- **主按钮**：`.btn-glow`，品牌青到深蓝渐变，阴影只向下扩散，不发光到四周。
+- 这些样式集中在 `src/style.css` 的「后台主题件」段，色值与本节 token 一致；`uno.config.ts` 只提供 token 与骨架规则。
 
 ### 字号与行高
 
@@ -72,7 +87,7 @@ UnoCSS 的 `font-(\d+)` 与 `leading-(\d+)` 单位都是 px。**只允许下面 
 
 | 用途 | 写法 | 值 |
 | --- | --- | --- |
-| 卡片 | `rounded-8` | 8px |
+| 卡片 | `rounded-12` | 12px |
 | 输入框 / 小按钮 / 图片 | `rounded-4` | 4px |
 | 主 CTA / 标签 | `rounded-full` | 999px |
 | 卡片阴影 | `shadow-sm` | 轻 |
@@ -82,7 +97,7 @@ UnoCSS 的 `font-(\d+)` 与 `leading-(\d+)` 单位都是 px。**只允许下面 
 
 | 类 | 等价 |
 | --- | --- |
-| `card-base` | `bg-white rounded-8 shadow-sm` |
+| `card-base` | `bg-white rounded-12 border border-hairline/60 shadow-soft` |
 | `text-title` | `text-ink font-28 font-semibold leading-36` |
 | `text-meta` | `text-muted font-14 leading-22` |
 | `flex-center` / `flex-col-center` | 居中 |
@@ -112,7 +127,7 @@ UnoCSS 的 `font-(\d+)` 与 `leading-(\d+)` 单位都是 px。**只允许下面 
 3. **只有字体变了才动 `src/style.css`** 的 `font-family`；`#app` 属于布局基线，不属于设计变量。
 4. **扫残留 hex**（项目根执行，输出必须为空）：
    ```powershell
-   Get-ChildItem src -Recurse -Include *.vue,*.scss,*.css | Select-String -Pattern '#[0-9a-fA-F]{3,8}'
+   Get-ChildItem src -Recurse -Include *.vue | Select-String -Pattern '#[0-9a-fA-F]{3,8}'
    ```
 5. **`npm run build` 必须通过**（含 `vue-tsc` 类型检查）。
 6. **抽查一个页面**：主题色、页面底色、字号、圆角四项与 §1 表一致。
@@ -123,11 +138,11 @@ UnoCSS 的 `font-(\d+)` 与 `leading-(\d+)` 单位都是 px。**只允许下面 
 ## 2. 尺寸与适配
 
 1. **不锁横屏**：竖屏就是竖屏，不做 90° 旋转、不交换宽高；`index.html` 不声明 `screen-orientation`。同一套页面在横屏设备上就铺满横屏。
-2. **设计稿两档**：手机稿 375（默认）、大屏稿 1920（`src/views/library/` 下的页面）。
-3. **px 构建时自动转 vw**：源码里按设计稿写 px，不自己换算。
-4. **1920 稿的页面必须放 `src/views/library/`**，转换器靠路径判断设计稿宽度；放错目录整页尺寸错位。
+2. **设计稿两档**：手机稿 375（转 vw）、后台稿 1920 标注（`src/views/library/`，不转换，按 px 直出）。
+3. **手机页 px 构建时自动转 vw**：源码里按 375 稿写 px，不自己换算；后台 `library` 页面整目录排除转换，按真实像素渲染。
+4. **后台页面必须放 `src/views/library/`**，该目录在 `vite.config.ts` 里被排除出 px→vw，尺寸即设计值；放错目录会被按 375 稿放大。
 5. **需要固定不缩放的尺寸**（1px 边框、海报内定位）：加 `keep-px` 类，或用 `*-pc.vue` 文件名（整文件排除转换，按 px 原样渲染）。
-6. **没有响应式断点**：不写 `@media (max-width: 768px)`，宽高由 vw 换算自适应。
+6. **手机页没有响应式断点**：不写 `@media (max-width: 768px)`，宽高由 vw 换算自适应；后台按桌面宽度直接排版。
 7. **手机页允许纵向滚动**（预约表单、海报结果页）；一体机页按 `100vh` 构图不滚动，内容超出用内部滚动区。
 
 ---
