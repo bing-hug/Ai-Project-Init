@@ -3,14 +3,19 @@ package com.annualmeeting.service.file;
 import com.annualmeeting.service.common.BizException;
 import com.annualmeeting.service.config.AppProps;
 import java.io.IOException;
+import java.net.URL;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
 import java.nio.file.StandardOpenOption;
 import java.security.SecureRandom;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Stream;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 /**
@@ -20,6 +25,7 @@ import org.springframework.stereotype.Service;
 @Service
 public class FileStore {
 
+    private static final Logger log = LoggerFactory.getLogger(FileStore.class);
     private static final char[] ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567".toCharArray();
     private static final List<String> DIRS = List.of("photo", "poster", "asset", "template");
 
@@ -28,7 +34,7 @@ public class FileStore {
     private final SecureRandom random = new SecureRandom();
 
     public FileStore(AppProps props) {
-        this.root = Paths.get(props.storageRoot()).toAbsolutePath().normalize();
+        this.root = resolveRoot(props.storageRoot());
         this.readRoots = readRoots(root);
         for (String dir : DIRS) {
             try {
@@ -37,11 +43,104 @@ public class FileStore {
                 throw new IllegalStateException("无法创建存储目录: " + root.resolve(dir), ex);
             }
         }
+        migrateLegacyFiles();
+        log.info("文件存储根目录: {}", root);
     }
 
     /**
-     * 本地开发时后端可能从仓库根、backend 或 backend/service 启动，历史图片会落在不同目录。
-     * 读取时依次查找这些位置，避免仅因工作目录变化导致已入库图片 404；写入始终使用配置目录。
+     * 相对存储根固定解析到 service 模块，不再随进程工作目录或启动方式变化。
+     * 本地统一为 backend/service/data/uploads；容器里没有仓库标记时回退到
+     * 工作目录（/app/data/uploads），继续匹配生产上传卷。
+     */
+    public static Path resolveRoot(String configured) {
+        Path path = Paths.get(configured);
+        if (path.isAbsolute()) {
+            return path.normalize();
+        }
+        Path repository = projectRoot();
+        if (repository != null) {
+            Path serviceModule = repository.resolve("backend/service");
+            if (Files.isDirectory(serviceModule)) {
+                return serviceModule.resolve(path).normalize();
+            }
+            return repository.resolve(path).normalize();
+        }
+        return Paths.get("").toAbsolutePath().normalize().resolve(path).normalize();
+    }
+
+    private static Path projectRoot() {
+        Path fromWorkingDirectory = findProjectMarker(Paths.get("").toAbsolutePath().normalize());
+        if (fromWorkingDirectory != null) {
+            return fromWorkingDirectory;
+        }
+        return findProjectMarker(codeLocation());
+    }
+
+    private static Path findProjectMarker(Path start) {
+        if (start == null) {
+            return null;
+        }
+        Path cursor = Files.isDirectory(start) ? start : start.getParent();
+        for (int depth = 0; cursor != null && depth < 8; depth++, cursor = cursor.getParent()) {
+            if (Files.exists(cursor.resolve(".git")) || Files.isRegularFile(cursor.resolve("docker-compose.dev.yml"))) {
+                return cursor;
+            }
+        }
+        return null;
+    }
+
+    private static Path codeLocation() {
+        try {
+            URL url = FileStore.class.getProtectionDomain().getCodeSource().getLocation();
+            return Paths.get(url.toURI()).toAbsolutePath().normalize();
+        } catch (Exception ex) {
+            return null;
+        }
+    }
+
+    /**
+     * 旧版本按 cwd 写文件，历史上散落在仓库根、backend、backend/service 三处。
+     * 启动时把能读到的旧文件复制到统一根，之后只写统一根，不再产生新分叉。
+     */
+    private void migrateLegacyFiles() {
+        int copied = 0;
+        for (Path base : readRoots) {
+            if (base.equals(root)) {
+                continue;
+            }
+            for (String dir : DIRS) {
+                Path sourceDir = base.resolve(dir);
+                if (!Files.isDirectory(sourceDir)) {
+                    continue;
+                }
+                try (Stream<Path> stream = Files.list(sourceDir)) {
+                    for (Path source : (Iterable<Path>) stream::iterator) {
+                        if (!Files.isRegularFile(source)) {
+                            continue;
+                        }
+                        Path target = root.resolve(dir).resolve(source.getFileName());
+                        if (Files.exists(target)) {
+                            continue;
+                        }
+                        try {
+                            Files.copy(source, target, StandardCopyOption.COPY_ATTRIBUTES);
+                            copied++;
+                        } catch (IOException ex) {
+                            log.warn("迁移旧文件失败: {} -> {}", source, target, ex);
+                        }
+                    }
+                } catch (IOException ex) {
+                    log.warn("读取旧存储目录失败: {}", sourceDir, ex);
+                }
+            }
+        }
+        if (copied > 0) {
+            log.info("已从旧目录迁移 {} 个文件到 {}", copied, root);
+        }
+    }
+
+    /**
+     * 读取时仍兼容旧目录；写入只走 {@link #root}。
      */
     private static List<Path> readRoots(Path configured) {
         LinkedHashSet<Path> candidates = new LinkedHashSet<>();

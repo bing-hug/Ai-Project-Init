@@ -24,6 +24,7 @@ logging:
 app:
   jwt-secret: ${APP_JWT_SECRET:annual-meeting-2026-hs256-secret-key-change-me}
   token-ttl-hours: 8
+  # 相对路径固定解析到 backend/service/data/uploads，避免不同启动方式把图片写散
   storage-root: ${APP_STORAGE_ROOT:./data/uploads}
   public-base-url: ${APP_PUBLIC_BASE_URL:http://localhost:5170}
   seed-password: ${APP_SEED_PASSWORD:admin123456}

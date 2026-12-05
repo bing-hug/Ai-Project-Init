@@ -51,6 +51,7 @@ npm run dev
 - 前端访问：<https://localhost:5170>
 - 健康检查：<https://localhost:5170/annual-meetings?cmd=system&mode=health>（经代理）或 <http://localhost:8080/annual-meetings?cmd=system&mode=health>（直连）
 - 代理目标由 `frontend/.env` 的 `VITE_API_PROXY_TARGET` 控制，默认 `http://localhost:8080`
+- 上传原图与生成海报固定存放在 `backend/service/data/uploads`；相对 `APP_STORAGE_ROOT` 不再随启动目录变化，IDE、`mvn spring-boot:run` 与 jar 启动都写同一处
 
 ### 本地 HTTPS（核销摄像头）
 

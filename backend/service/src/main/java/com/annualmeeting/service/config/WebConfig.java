@@ -1,7 +1,8 @@
 package com.annualmeeting.service.config;
 
 import com.annualmeeting.service.auth.AuthInterceptor;
-import java.io.File;
+import com.annualmeeting.service.file.FileStore;
+import java.nio.file.Path;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
@@ -28,8 +29,8 @@ public class WebConfig implements WebMvcConfigurer {
 
     @Override
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
-        String root = new File(props.storageRoot()).getAbsolutePath();
+        Path root = FileStore.resolveRoot(props.storageRoot());
         registry.addResourceHandler("/uploads/**")
-                .addResourceLocations("file:" + root + File.separator);
+                .addResourceLocations(root.toUri().toString());
     }
 }
