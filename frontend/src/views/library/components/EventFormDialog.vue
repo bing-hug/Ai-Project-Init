@@ -81,10 +81,18 @@ async function submit(): Promise<void> {
 </script>
 
 <template>
-  <el-dialog v-model="visible" :title="event ? '编辑场次' : '新建场次'" width="620">
+  <el-dialog
+    v-model="visible"
+    :title="event ? '编辑场次' : '新建场次'"
+    width="620"
+  >
     <el-form ref="formRef" :model="form" :rules="rules" label-width="96">
       <el-form-item label="场次名称" prop="name">
-        <el-input v-model="form.name" maxlength="40" placeholder="如 2026 校友年会 · 东莞站" />
+        <el-input
+          v-model="form.name"
+          maxlength="40"
+          placeholder="请输入场次名称"
+        />
       </el-form-item>
       <el-form-item label="开始时间" prop="startAt">
         <el-date-picker
@@ -92,6 +100,7 @@ async function submit(): Promise<void> {
           type="datetime"
           value-format="YYYY-MM-DDTHH:mm:ss"
           placeholder="选择开始时间"
+          :show-now="false"
           :disabled="ended"
           class="w-full"
         />
@@ -102,15 +111,24 @@ async function submit(): Promise<void> {
           type="datetime"
           value-format="YYYY-MM-DDTHH:mm:ss"
           placeholder="选择结束时间"
+          :show-now="false"
           :disabled="ended"
           class="w-full"
         />
       </el-form-item>
       <el-form-item label="主题文案">
-        <el-input v-model="form.themeText" maxlength="20" placeholder="如 重逢在莞邑" />
+        <el-input
+          v-model="form.themeText"
+          maxlength="20"
+          placeholder="请输入主题文案"
+        />
       </el-form-item>
       <el-form-item label="年会标识">
-        <el-input v-model="form.logoUrl" maxlength="200" placeholder="标识图片地址" />
+        <el-input
+          v-model="form.logoUrl"
+          maxlength="200"
+          placeholder="请输入主题标识"
+        />
       </el-form-item>
       <el-form-item label="开放预约">
         <el-switch v-model="form.bookingEnabled" />
@@ -118,7 +136,9 @@ async function submit(): Promise<void> {
     </el-form>
     <template #footer>
       <el-button @click="visible = false">取消</el-button>
-      <el-button type="primary" :loading="saving" @click="submit">保存</el-button>
+      <el-button type="primary" :loading="saving" @click="submit"
+        >保存</el-button
+      >
     </template>
   </el-dialog>
 </template>

@@ -1,0 +1,147 @@
+/* 一体机打卡页：深酒红近黑渐变底 + 香槟金强调，细线玻璃，无网格 / 粒子 / 大光斑 */
+.kiosk {
+  --accent: #d6b36a;
+  --line: rgba(255, 255, 255, 0.12);
+  --muted: rgba(255, 255, 255, 0.6);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  color: #fff;
+  background:
+    radial-gradient(1100px 720px at 8% -16%, rgba(214, 179, 106, 0.08), transparent 64%),
+    linear-gradient(160deg, #241012 0%, #3a151c 100%);
+  font-family: system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+}
+
+.kiosk-header {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex: 0 0 104px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+  padding: 0 64px;
+  border-bottom: 1px solid var(--line);
+  background: rgba(36, 16, 18, 0.24);
+  backdrop-filter: blur(18px);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 280px;
+}
+
+.brand-mark {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border: 1px solid var(--accent);
+  border-radius: 12px;
+  color: var(--accent);
+  background: transparent;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+}
+
+.brand-kicker {
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 2.2px;
+}
+
+.brand-name {
+  margin-top: 3px;
+  font-size: 20px;
+  font-weight: 650;
+  letter-spacing: 0.5px;
+}
+
+.steps {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.step {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: rgba(255, 255, 255, 0.4);
+  font-size: 14px;
+  transition: color 0.25s ease;
+}
+
+.step-index {
+  color: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 1px;
+}
+
+.step-label {
+  white-space: nowrap;
+}
+
+.step-line {
+  width: 34px;
+  height: 1px;
+  margin: 0 10px;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.step.active {
+  color: #fff;
+}
+
+.step.active .step-index,
+.step.done .step-index {
+  color: var(--accent);
+}
+
+.step.done {
+  color: var(--muted);
+}
+
+.step.done .step-line {
+  background: rgba(214, 179, 106, 0.5);
+}
+
+.header-note {
+  min-width: 180px;
+  color: var(--muted);
+  font-size: 12px;
+  letter-spacing: 1px;
+  text-align: right;
+}
+
+.kiosk-main {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  min-height: 0;
+}
+
+@media (max-height: 820px) {
+  .kiosk-header {
+    flex-basis: 82px;
+    padding: 0 40px;
+  }
+
+  .brand-mark {
+    width: 38px;
+    height: 38px;
+  }
+
+  .brand-name {
+    font-size: 20px;
+  }
+}

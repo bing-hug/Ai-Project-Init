@@ -1,0 +1,119 @@
+/* 版本 A：冲击力 */
+.result-impact {
+  background: transparent;
+}
+
+.impact-orbit {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  border: 1px solid var(--tone-line);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.orbit-one {
+  width: 76vw;
+  height: 76vw;
+  opacity: 0.18;
+}
+
+.orbit-two {
+  width: 108vw;
+  height: 108vw;
+  opacity: 0.1;
+}
+
+.orbit-three {
+  width: 142vw;
+  height: 142vw;
+  opacity: 0.06;
+}
+
+.impact-body {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  padding: 52px 28px 150px;
+  text-align: center;
+}
+
+.impact-kicker {
+  margin-bottom: 28px;
+  color: var(--tone);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 3px;
+}
+
+.impact-body h1 {
+  margin-top: 30px;
+  font-size: 48px;
+  line-height: 1.02;
+}
+
+.impact-body h1.is-long {
+  font-size: 48px;
+}
+
+.impact-person {
+  margin-top: 24px;
+  font-size: 16px;
+  font-weight: 650;
+  letter-spacing: 0.5px;
+}
+
+.impact-meta {
+  max-width: 300px;
+  margin-top: 10px;
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.impact-action {
+  position: absolute;
+  right: 28px;
+  bottom: 44px;
+  left: 28px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 19px 24px;
+  border-radius: 16px;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.impact-action--solid {
+  border: 1px solid transparent;
+  background: #faf7f2;
+  color: #9f2236;
+}
+
+.impact-action--outline {
+  border: 1px solid var(--tone-line);
+  color: var(--tone);
+  background: transparent;
+}
+
+@media (max-height: 700px) {
+  .impact-body {
+    padding-bottom: 120px;
+  }
+
+  .impact-body h1 {
+    margin-top: 22px;
+    font-size: 48px;
+  }
+
+  .impact-person {
+    margin-top: 16px;
+  }
+}

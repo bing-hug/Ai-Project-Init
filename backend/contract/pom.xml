@@ -5,15 +5,15 @@
     <modelVersion>4.0.0</modelVersion>
 
     <parent>
-        <groupId>com.aiproject.init</groupId>
-        <artifactId>aiproject-init-backend</artifactId>
+        <groupId>com.annualmeeting</groupId>
+        <artifactId>annual-meeting-backend</artifactId>
         <version>0.0.1-SNAPSHOT</version>
     </parent>
 
-    <artifactId>aiproject-init-contract</artifactId>
+    <artifactId>annual-meeting-contract</artifactId>
     <packaging>jar</packaging>
 
-    <name>aiproject-init-contract</name>
+    <name>annual-meeting-contract</name>
     <description>对外请求/响应 DTO、枚举、Facade 接口定义；不依赖任何实现模块</description>
 
     <dependencies>

@@ -1,0 +1,66 @@
+/* 签到结果页：深酒红渐变底 + 成功香槟金 / 失败朱红细线圆环，不做整块亮底 */
+.result-shell {
+  --tone: #d6b36a;
+  --tone-soft: rgba(214, 179, 106, 0.12);
+  --tone-line: rgba(214, 179, 106, 0.32);
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  overflow: hidden;
+  color: #faf7f2;
+  background: linear-gradient(160deg, #2b1015 0%, #491821 100%);
+  font-family: system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+}
+
+.result-shell.is-danger {
+  --tone: #e06a6a;
+  --tone-soft: rgba(224, 106, 106, 0.12);
+  --tone-line: rgba(224, 106, 106, 0.32);
+}
+
+.result-shell h1 {
+  margin: 0;
+  font-weight: 700;
+  letter-spacing: -1.5px;
+}
+
+.result-action {
+  border: 0;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.action-arrow {
+  font-size: 20px;
+  line-height: 0.8;
+}
+
+/* 通用圆环符号：classic 变体保留一圈克制微光 */
+.result-mark {
+  display: grid;
+  width: 104px;
+  height: 104px;
+  place-items: center;
+  border: 1px solid var(--tone-line);
+  border-radius: 50%;
+  color: var(--tone);
+  background: var(--tone-soft);
+  box-shadow: 0 0 40px -12px var(--tone);
+}
+
+.result-mark svg {
+  width: 52px;
+  height: 52px;
+}
+
+@media (max-height: 700px) {
+  .result-mark {
+    width: 88px;
+    height: 88px;
+  }
+
+  .result-mark svg {
+    width: 44px;
+    height: 44px;
+  }
+}

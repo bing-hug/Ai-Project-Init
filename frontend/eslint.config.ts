@@ -12,6 +12,9 @@ const autoImportConfig = JSON.parse(
 
 export default [
   {
+    ignores: ['dist/**', 'types/**', 'components.d.ts', '**/*.d.ts']
+  },
+  {
     files: ['**/*.{js,mjs,cjs,ts,mts,cts,vue}'],
     plugins: {
       js,
@@ -36,6 +39,13 @@ export default [
       parserOptions: {
         parser: tseslint.parser
       }
+    }
+  },
+  {
+    // 路由页面文件名即路由名，不强制多词；模块内子组件仍受 multi-word 约束
+    files: ['**/views/**/*.vue'],
+    rules: {
+      'vue/multi-word-component-names': 'off'
     }
   },
   EsLintConfigPrettier

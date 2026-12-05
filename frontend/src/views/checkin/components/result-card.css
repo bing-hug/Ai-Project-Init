@@ -1,0 +1,98 @@
+/* 版本 B：卡片式 */
+.result-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 28px;
+  background: transparent;
+}
+
+.card-panel {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 348px);
+  padding: 34px 27px 26px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 30px;
+  background: rgba(35, 16, 21, 0.4);
+  backdrop-filter: blur(24px);
+  text-align: center;
+}
+
+.card-mark {
+  display: grid;
+  width: 66px;
+  height: 66px;
+  margin: 0 auto;
+  place-items: center;
+  border: 1px solid var(--tone-line);
+  border-radius: 20px;
+  color: var(--tone);
+  background: var(--tone-soft);
+}
+
+.card-mark svg {
+  width: 34px;
+  height: 34px;
+}
+
+.card-kicker {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 22px;
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: 1.4px;
+}
+
+.card-kicker span + span::before {
+  margin-right: 8px;
+  color: var(--tone);
+  content: '•';
+}
+
+.card-panel h1 {
+  margin-top: 12px;
+  font-size: 48px;
+  line-height: 1.08;
+}
+
+.card-person {
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  font-size: 16px;
+  font-weight: 650;
+}
+
+.card-meta {
+  margin-top: 8px;
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.card-action {
+  width: 100%;
+  margin-top: 26px;
+  padding: 15px 18px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.card-action--solid {
+  border: 1px solid transparent;
+  background: #faf7f2;
+  color: #9f2236;
+}
+
+.card-action--outline {
+  border: 1px solid var(--tone-line);
+  color: var(--tone);
+  background: transparent;
+}

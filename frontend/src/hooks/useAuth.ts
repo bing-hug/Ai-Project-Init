@@ -1,7 +1,9 @@
 import type { AdminRole } from '@/types/annual'
+import { fetchMe } from '@/api/annual'
 
-const TOKEN_KEY = 'xuanke-token'
-const USER_KEY = 'xuanke-user'
+const TOKEN_KEY = 'annual-meeting-token'
+const USER_KEY = 'annual-meeting-user'
+const SESSION_CHECK_INTERVAL_MS = 15000
 
 export interface StoredAdmin {
   username: string
@@ -36,4 +38,30 @@ export function clearSession(): void {
 
 export function isSuperAdmin(): boolean {
   return getSessionUser()?.role === 'ADMIN'
+}
+
+export function useSessionHeartbeat(): void {
+  const route = useRoute()
+  let timer: number | undefined
+
+  function checkSession(): void {
+    if (
+      !getToken() ||
+      !route.path.startsWith('/admin') ||
+      route.path === '/admin/login'
+    ) {
+      return
+    }
+    fetchMe().catch(() => undefined)
+  }
+
+  onMounted(() => {
+    checkSession()
+    timer = window.setInterval(checkSession, SESSION_CHECK_INTERVAL_MS)
+  })
+  onUnmounted(() => {
+    if (timer !== undefined) {
+      window.clearInterval(timer)
+    }
+  })
 }

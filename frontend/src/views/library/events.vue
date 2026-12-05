@@ -14,13 +14,19 @@ const editing = ref<EventItem | null>(null)
 
 const linkDialog = reactive({ open: false, title: '', desc: '', url: '' })
 
-const statusMap: Record<string, { text: string; type: 'primary' | 'info' | 'success' }> = {
+const statusMap: Record<
+  string,
+  { text: string; type: 'primary' | 'info' | 'success' }
+> = {
   NOT_STARTED: { text: '未开始', type: 'info' },
   RUNNING: { text: '进行中', type: 'primary' },
   ENDED: { text: '已结束', type: 'success' }
 }
 
-function badge(status: string): { text: string; type: 'primary' | 'info' | 'success' } {
+function badge(status: string): {
+  text: string
+  type: 'primary' | 'info' | 'success'
+} {
   return statusMap[status] || { text: status, type: 'info' }
 }
 
@@ -79,47 +85,68 @@ onMounted(load)
     <div class="flex items-end justify-between">
       <div>
         <div class="page-kicker">EVENTS</div>
-        <div class="mt-4 font-28 font-semibold leading-36 text-ink">场次管理</div>
-        <div class="mt-4 font-14 leading-22 text-muted">建场次、下预约码、分发核销与打卡入口</div>
+        <div class="mt-4 font-28 font-semibold leading-36 text-ink">
+          场次管理
+        </div>
+        <div class="mt-4 font-14 leading-22 text-muted">
+          建场次、下预约码、分发核销与打卡入口
+        </div>
       </div>
-      <el-button class="btn-glow" type="primary" @click="openCreate">新建场次</el-button>
+      <el-button type="primary" @click="openCreate">新建场次</el-button>
     </div>
 
     <div class="mt-24 card-base overflow-hidden">
-      <el-table v-loading="loading" :data="events" size="large" class="admin-table">
+      <el-table
+        v-loading="loading"
+        :data="events"
+        size="large"
+        class="admin-table"
+      >
         <el-table-column label="场次" min-width="260">
-          <template #default="{ row }">
+          <template v-slot:default="{ row }">
             <div class="font-16 font-semibold text-ink">{{ row.name }}</div>
-            <div class="font-12 leading-18 text-muted">{{ formatTimeRange(row.startAt, row.endAt) }}</div>
+            <div class="font-12 leading-18 text-muted">
+              {{ formatTimeRange(row.startAt, row.endAt) }}
+            </div>
           </template>
         </el-table-column>
         <el-table-column label="状态" width="110">
-          <template #default="{ row }">
-            <el-tag :type="badge(row.status).type" effect="light" round>{{ badge(row.status).text }}</el-tag>
+          <template v-slot:default="{ row }">
+            <el-tag :type="badge(row.status).type" effect="light" round>{{
+              badge(row.status).text
+            }}</el-tag>
           </template>
         </el-table-column>
         <el-table-column label="预约" width="100" align="right">
-          <template #default="{ row }">
-            <span class="font-16 font-semibold tabular-nums text-ink">{{ row.total || 0 }}</span>
+          <template v-slot:default="{ row }">
+            <span class="font-16 font-semibold tabular-nums text-ink">{{
+              row.total || 0
+            }}</span>
           </template>
         </el-table-column>
         <el-table-column label="已签到" width="100" align="right">
-          <template #default="{ row }">
-            <span class="font-16 font-semibold tabular-nums text-theme-color">{{ row.signed || 0 }}</span>
+          <template v-slot:default="{ row }">
+            <span class="font-16 font-semibold tabular-nums text-theme-color">{{
+              row.signed || 0
+            }}</span>
           </template>
         </el-table-column>
         <el-table-column label="开放预约" width="100" align="center">
-          <template #default="{ row }">
+          <template v-slot:default="{ row }">
             <el-switch :model-value="row.bookingEnabled" disabled />
           </template>
         </el-table-column>
         <el-table-column label="操作" width="420" align="right">
-          <template #default="{ row }">
+          <template v-slot:default="{ row }">
             <div class="flex items-center justify-end gap-4 whitespace-nowrap">
               <el-button text @click="openEdit(row)">编辑</el-button>
               <el-button text @click="downloadQr(row)">预约二维码</el-button>
-              <el-button text @click="openLink(row, 'checkin')">核销链接</el-button>
-              <el-button text @click="openLink(row, 'kiosk')">打卡链接</el-button>
+              <el-button text @click="openLink(row, 'checkin')"
+                >核销链接</el-button
+              >
+              <el-button text @click="openLink(row, 'kiosk')"
+                >打卡链接</el-button
+              >
             </div>
           </template>
         </el-table-column>

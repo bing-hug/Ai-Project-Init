@@ -1,0 +1,198 @@
+/* 各阶段共享的舞台排版、主按钮、加载/错误状态与共享按钮 */
+.stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  padding: 30px 64px 36px;
+  overflow: hidden;
+}
+
+.eyebrow {
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: 2.6px;
+}
+
+.style-copy h1,
+.capture-copy h1,
+.gen-copy h1,
+.poster-copy h1 {
+  margin: 18px 0 0;
+  font-size: clamp(42px, 4.3vw, 68px);
+  font-weight: 700;
+  letter-spacing: -2.5px;
+  line-height: 1.05;
+}
+
+.style-copy h1 em,
+.capture-copy h1 em,
+.gen-copy h1 em,
+.poster-copy h1 em {
+  color: var(--accent);
+  font-style: normal;
+}
+
+.lead {
+  max-width: 520px;
+  margin: 22px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.85;
+}
+
+.primary-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  min-width: 236px;
+  margin-top: 28px;
+  padding: 17px 26px;
+  border: 0;
+  border-radius: 14px;
+  color: #241012;
+  background: var(--accent);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.primary-cta:hover:not(:disabled) {
+  transform: translateY(-2px);
+}
+
+.primary-cta:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+.primary-cta.compact {
+  min-width: 150px;
+  margin-top: 0;
+  padding: 14px 22px;
+  font-size: 14px;
+}
+
+.kiosk-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  padding: 40px;
+  text-align: center;
+}
+
+.state-ring {
+  width: 48px;
+  height: 48px;
+  border: 2px solid rgba(255, 255, 255, 0.12);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.9s linear infinite;
+}
+
+.state-code {
+  color: rgba(214, 179, 106, 0.5);
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: 4px;
+}
+
+.state-title {
+  margin-top: 18px;
+  font-size: 28px;
+  font-weight: 650;
+}
+
+.state-text {
+  max-width: 520px;
+  margin-top: 10px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.hidden-file {
+  display: none;
+}
+
+.ghost-button {
+  width: 100%;
+  padding: 13px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  color: rgba(255, 255, 255, 0.76);
+  background: rgba(255, 255, 255, 0.035);
+  font-size: 14px;
+  cursor: pointer;
+  transition:
+    border-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.ghost-button:hover {
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.ghost-button.inline {
+  width: auto;
+  padding: 14px 22px;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes count-pop {
+  from {
+    opacity: 0;
+    transform: scale(1.35);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes progress {
+  0% {
+    transform: translateX(-110%);
+  }
+  100% {
+    transform: translateX(260%);
+  }
+}
+
+@media (max-height: 820px) {
+  .stage {
+    padding: 18px 40px 22px;
+  }
+
+  .style-copy h1,
+  .capture-copy h1,
+  .gen-copy h1,
+  .poster-copy h1 {
+    margin-top: 12px;
+    font-size: 48px;
+  }
+
+  .lead {
+    margin-top: 14px;
+    font-size: 14px;
+    line-height: 1.7;
+  }
+
+  .primary-cta {
+    margin-top: 18px;
+    padding: 13px 20px;
+  }
+}

@@ -1,6 +1,12 @@
 <script setup lang="ts">
 import { ElMessage } from 'element-plus'
-import { createAdmin, fetchAdmins, resetAdminPassword, setAdminEnabled, updateAdminRole } from '@/api/annual'
+import {
+  createAdmin,
+  fetchAdmins,
+  resetAdminPassword,
+  setAdminEnabled,
+  updateAdminRole
+} from '@/api/annual'
 import type { AdminAccount, AdminRole } from '@/types/annual'
 import { formatDateTime } from '@/utils/datetime'
 import AdminShell from './components/AdminShell.vue'
@@ -10,7 +16,11 @@ const loading = ref(true)
 const createOpen = ref(false)
 const resetOpen = ref(false)
 const target = ref<AdminAccount | null>(null)
-const form = reactive({ username: '', password: '', role: 'MANAGER' as AdminRole })
+const form = reactive({
+  username: '',
+  password: '',
+  role: 'MANAGER' as AdminRole
+})
 const newPassword = ref('')
 
 async function load(): Promise<void> {
@@ -34,7 +44,11 @@ async function submitCreate(): Promise<void> {
     ElMessage.warning('账号至少 2 位，密码至少 6 位')
     return
   }
-  await createAdmin({ username: form.username.trim(), password: form.password, role: form.role })
+  await createAdmin({
+    username: form.username.trim(),
+    password: form.password,
+    role: form.role
+  })
   createOpen.value = false
   ElMessage.success('已新增')
   await load()
@@ -83,16 +97,23 @@ onMounted(load)
       <div>
         <div class="page-kicker">ADMINS</div>
         <div class="mt-4 font-28 font-semibold leading-36 text-ink">管理员</div>
-        <div class="mt-4 font-14 leading-22 text-muted">谁可以进后台、能看到哪些入口</div>
+        <div class="mt-4 font-14 leading-22 text-muted">
+          谁可以进后台、能看到哪些入口
+        </div>
       </div>
-      <el-button class="btn-glow" type="primary" @click="openCreate">新增管理员</el-button>
+      <el-button type="primary" @click="openCreate">新增管理员</el-button>
     </div>
 
     <div class="mt-24 card-base overflow-hidden pl-12 pr-12 pt-4">
-      <el-table v-loading="loading" :data="list" size="large" class="admin-table">
+      <el-table
+        v-loading="loading"
+        :data="list"
+        size="large"
+        class="admin-table"
+      >
         <el-table-column prop="username" label="账号" min-width="200" />
         <el-table-column label="角色" width="200">
-          <template #default="{ row }">
+          <template v-slot:default="{ row }">
             <el-select
               :model-value="row.role"
               class="w-140"
@@ -104,21 +125,27 @@ onMounted(load)
           </template>
         </el-table-column>
         <el-table-column label="状态" width="120">
-          <template #default="{ row }">
+          <template v-slot:default="{ row }">
             <el-tag :type="row.enabled ? 'success' : 'info'">
               {{ row.enabled ? '启用' : '停用' }}
             </el-tag>
           </template>
         </el-table-column>
         <el-table-column label="最近登录" min-width="200">
-          <template #default="{ row }">
-            <span class="tabular-nums">{{ formatDateTime(row.lastLoginAt) || '—' }}</span>
+          <template v-slot:default="{ row }">
+            <span class="tabular-nums">{{
+              formatDateTime(row.lastLoginAt) || '—'
+            }}</span>
           </template>
         </el-table-column>
         <el-table-column label="操作" width="240" align="right">
-          <template #default="{ row }">
+          <template v-slot:default="{ row }">
             <el-button text @click="openReset(row)">重置密码</el-button>
-            <el-button text :type="row.enabled ? 'danger' : 'primary'" @click="toggle(row)">
+            <el-button
+              text
+              :type="row.enabled ? 'danger' : 'primary'"
+              @click="toggle(row)"
+            >
               {{ row.enabled ? '停用' : '启用' }}
             </el-button>
           </template>
@@ -163,6 +190,3 @@ onMounted(load)
     </el-dialog>
   </AdminShell>
 </template>
-
-
-

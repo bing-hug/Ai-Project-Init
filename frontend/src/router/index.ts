@@ -47,6 +47,11 @@ export const staticRoutes = [
     component: () => import('@/views/library/bookings.vue')
   },
   {
+    path: '/admin/assets',
+    name: 'AdminAssetsPage',
+    component: () => import('@/views/library/assets.vue')
+  },
+  {
     path: '/admin/posters',
     name: 'AdminPostersPage',
     component: () => import('@/views/library/posters.vue')
@@ -74,7 +79,7 @@ const router = createRouter({
 
 router.beforeEach((to) => {
   if (to.path.indexOf('/admin') === 0 && to.path !== '/admin/login') {
-    if (!localStorage.getItem('xuanke-token')) {
+    if (!localStorage.getItem('annual-meeting-token')) {
       return { path: '/admin/login', query: { redirect: to.fullPath } }
     }
   }

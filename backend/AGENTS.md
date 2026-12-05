@@ -27,7 +27,7 @@
 | 序列化 | Jackson |
 | 日志 | SLF4J + Logback |
 | 测试 | `spring-boot-starter-test`（JUnit 5 + MockMvc） |
-| 持久层 | **尚未接入**：没有 jdbc / mybatis-plus / redis starter，`application-local.yml` 里的数据源配置当前不生效 |
+| 持久层 | Spring Data MongoDB（`spring-boot-starter-data-mongodb`），库名 `annual_meeting`；没有 jdbc / mybatis-plus / redis |
 | 安全 | **尚未接入** Spring Security |
 | 未安装 | Lombok、MapStruct、springdoc、Flyway、Redis 客户端 |
 
@@ -45,9 +45,9 @@
 | 跳过测试打包 | `mvn -B -DskipTests package` |
 | 安装到本地仓库 | `mvn -B -DskipTests install` |
 | 启动（推荐） | `mvn -B -pl service spring-boot:run` |
-| 用 jar 启动 | `java -jar service\target\aiproject-init-service-0.0.1-SNAPSHOT.jar` |
+| 用 jar 启动 | `java -jar service\target\annual-meeting-service-0.0.1-SNAPSHOT.jar` |
 | 全部测试 | `mvn -B test` |
-| 单个测试 | `mvn -B -pl service test -Dtest=AiProjectInitApplicationTests` |
+| 单个测试 | `mvn -B -pl service test -Dtest=AnnualMeetingApplicationTests` |
 | 依赖树 | `mvn -pl service dependency:tree` |
 
 - 任何只带 `-pl service`（不带 `-am`）的命令，执行前都要先 `mvn -B -DskipTests install` 一次，否则 `service` 解析不到 `contract` 产物。
@@ -63,13 +63,13 @@
 backend/
   pom.xml                父工程：只放 dependencyManagement、modules、java.version
   contract/              对外契约：DTO、Facade 接口、枚举。不得依赖 web/持久层
-    src/main/java/com/aiproject/init/contract/
+    src/main/java/com/annualmeeting/contract/
       common/ApiResponse.java
       <feature>/XxxResponse.java
       <feature>/IXxxFacade.java
   service/               唯一可执行模块：Controller + 业务实现
-    src/main/java/com/aiproject/init/service/
-      AiProjectInitApplication.java   启动类，不放业务
+    src/main/java/com/annualmeeting/service/
+      AnnualMeetingApplication.java   启动类，不放业务
       common/JsonErrorController.java 全局错误页接管
       common/GlobalExceptionHandler.java 异常出口
       <feature>/XxxController.java   只做参数接收与响应包装
@@ -94,8 +94,8 @@ backend/
 
 ## 4. 硬性规则
 
-1. **所有对外接口都走单入口 `/xuankeApi`**
-   只有一个 `@RequestMapping("/xuankeApi")` 的 Controller，按 `cmd` + `mode` 分发到业务层。不要新增第二个对外路径，前端与 Nginx 都按这个入口原样转发。
+1. **所有对外接口都走单入口 `/annual-meetings`**
+   只有一个 `@RequestMapping("/annual-meetings")` 的 Controller，按 `cmd` + `mode` 分发到业务层。不要新增第二个对外路径，前端与 Nginx 都按这个入口原样转发。
 2. **响应必须是 `ApiResponse<T>`**
    字段固定 `result / code / msg / data`，前端 `src/request/type.ts` 按这个结构解包。**禁止单方面改字段名或类型**，要改先同步前端。
 3. **禁止裸返回**
@@ -161,22 +161,22 @@ backend/
 | 文件 | 用途 |
 | --- | --- |
 | `application.yml` | 通用配置：`spring.application.name`、`server.port`、日志级别、激活 profile |
-| `application-local.yml` | 本地：数据源、Redis、DEBUG 日志 |
-| `sql/` | 数据库初始化脚本，`docker-compose.dev.yml` 首次启动时执行 |
+| `application-local.yml` | 本地：Mongo、DEBUG 日志、微信 mock |
+| `../docker-compose.dev.yml` | 本地 MongoDB（`mongo:7`，库 `annual_meeting`，端口 27017） |
 
-已支持的环境变量：`SERVER_PORT`、`DB_URL`、`DB_USERNAME`、`DB_PASSWORD`、`REDIS_HOST`、`REDIS_PORT`、`REDIS_TIMEOUT`。
+已支持的环境变量：`SERVER_PORT`、`MONGO_URI`、`APP_JWT_SECRET`、`APP_STORAGE_ROOT`、`APP_PUBLIC_BASE_URL`、`APP_API_PUBLIC_BASE_URL`、`APP_SEED_PASSWORD`、`WECHAT_APP_ID`、`WECHAT_APP_SECRET`、`WECHAT_MOCK_ENABLED`、`WECHAT_MOCK_OPENID`。
 
 - 新增配置项一律给默认值：`${XXX:默认}`，不要写死只能本机跑的值。
 - 不要把密码、密钥写进 `application.yml`；走环境变量。
-- 接入持久层时：依赖只加到 `service`，`docker-compose*.yml` 的 `DB_URL` 与库名 `aiproject_init` 保持一致，建表脚本放 `sql/`。
+- Mongo 集合由 Spring Data 实体上的 `@Document` / `@CompoundIndex` 定义，索引在应用启动时创建；不要再引入 SQL 建表脚本。
 
 ---
 
 ## 8. 测试
 
-- 现有测试：`AiProjectInitApplicationTests` 只做上下文加载，不要删。
+- 现有测试：`AnnualMeetingApplicationTests` 只做上下文加载，不要删。
 - 新增 Controller 必须补 `MockMvc` 测试，放 `service/src/test/java` 同包路径，覆盖成功与一种失败（404 或 400）。
-- 测试不连真实数据库；需要数据时用 mock 或内存实现，不要依赖 docker 里的 MySQL。
+- 单元测试不连真实数据库；涉及 Mongo 读写的端到端验收另行启动本地 Mongo，不要依赖生产库。
 - 没跑过就不要写"测试通过"。交付时贴 `mvn -B clean package` 的最后几行。
 
 ---
@@ -185,14 +185,14 @@ backend/
 
 | 对象 | 规则 | 示例 |
 | --- | --- | --- |
-| 包 | 全小写，按 feature 分 | `com.aiproject.init.service.health` |
+| 包 | 全小写，按 feature 分 | `com.annualmeeting.service.health` |
 | Controller | `XxxController` | `HealthController` |
 | Facade 接口 | `IXxxFacade`（放 contract） | `IHealthFacade` |
 | Facade 实现 | `XxxFacade`（放 service） | `HealthFacade` |
 | DTO | `XxxRequest` / `XxxResponse`，record | `HealthResponse` |
 | 常量 | `UPPER_SNAKE_CASE` | `SUCCESS_CODE` |
 | 方法 / 变量 | camelCase | `resolveStatus` |
-| 表名 / 字段 | snake_case（接入数据库后） | `user_profile` |
+| 集合 / 字段 | snake_case | `kiosk_asset` |
 
 - 缩进 4 空格（现有代码即如此），UTF-8，类与公开方法写中文 Javadoc，复杂分支写行内注释。
 - import 逐个写，禁止 `import xxx.*`；删除不用的 import。
@@ -224,7 +224,7 @@ backend/
 一个后端任务算完成 = 以下全部通过，并贴原始输出：
 
 - [ ] `mvn -B clean package` 成功（编译 + 测试都过）
-- [ ] 新接口挂在 `/xuankeApi` 的 `cmd/mode` 分支下，返回 `ApiResponse`，字段是 `result / code / msg / data`
+- [ ] 新接口挂在 `/annual-meetings` 的 `cmd/mode` 分支下，返回 `ApiResponse`，字段是 `result / code / msg / data`
 - [ ] 失败场景返回对应 HTTP 状态码，`msg` 是中文可读文案，不出现堆栈
 - [ ] 不存在的路径返回统一 JSON，不是 Whitelabel 页面
 - [ ] 没有字段注入、没有 `System.out`、没有未使用的依赖和 import

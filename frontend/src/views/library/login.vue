@@ -27,26 +27,34 @@ async function submit(): Promise<void> {
 
 <template>
   <div class="flex h-full items-center justify-center bg-admin-canvas px-24">
-    <div class="flex w-880 overflow-hidden rounded-16 bg-white shadow-lift">
-      <div class="relative flex w-400 shrink-0 flex-col justify-between overflow-hidden bg-rail-gradient px-36 py-40">
-        <div class="pointer-events-none absolute -right-70 -top-50 h-220 w-220 rounded-full border border-white/10" />
-        <div class="pointer-events-none absolute -right-30 -top-10 h-140 w-140 rounded-full border border-white/10" />
-        <div class="pointer-events-none absolute -bottom-20 -left-30 h-160 w-160 rounded-full bg-theme-color/20 blur-28" />
-
+    <div
+      class="flex w-880 overflow-hidden rounded-16 border border-line bg-card"
+    >
+      <div
+        class="relative flex w-400 shrink-0 flex-col justify-between overflow-hidden bg-gradient-to-br from-wine to-theme-color px-36 py-40"
+      >
         <div class="relative">
           <div class="flex items-center gap-10">
-            <div class="flex h-36 w-36 items-center justify-center rounded-10 bg-brand-gradient">
-              <span class="i-tabler-calendar-heart font-20 text-white" />
+            <div
+              class="flex h-36 w-36 items-center justify-center rounded-10 border border-gold"
+            >
+              <span class="i-tabler-calendar-heart font-16 text-gold" />
             </div>
-            <span class="font-12 tracking-1 text-white/50">ANNUAL 2026</span>
+            <span class="font-12 tracking-1 text-white/60">2026 年会</span>
           </div>
-          <div class="mt-56 font-28 font-semibold leading-40 text-white">重逢在莞邑</div>
-          <div class="mt-8 font-14 leading-22 text-white/55">2026 校友年会 · 签到与打卡后台</div>
+          <div class="mt-56 font-28 font-semibold leading-40 text-white">
+            东莞松山湖未来学校
+          </div>
+          <div class="mt-8 font-14 leading-22 text-white/70">
+            年会 · 后台管理
+          </div>
         </div>
 
         <div class="relative">
-          <div class="h-3 w-40 rounded-full bg-theme-color" />
-          <div class="mt-12 font-12 leading-18 text-white/40">东莞 · 2026 年 12 月</div>
+          <div class="h-3 w-40 rounded-full bg-gold" />
+          <div class="mt-12 font-12 leading-18 text-white/70">
+            东莞 · 2026 年 12 月
+          </div>
         </div>
       </div>
 
@@ -54,9 +62,19 @@ async function submit(): Promise<void> {
         <div class="font-20 font-semibold leading-28 text-ink">登录后台</div>
         <div class="mt-4 font-12 leading-18 text-muted">使用管理员账号进入</div>
 
-        <el-form class="mt-28" :model="form" label-position="top" size="large" @submit.prevent="submit">
+        <el-form
+          class="mt-28"
+          :model="form"
+          label-position="top"
+          size="large"
+          @submit.prevent="submit"
+        >
           <el-form-item label="账号">
-            <el-input v-model="form.username" placeholder="请输入账号" autocomplete="username" />
+            <el-input
+              v-model="form.username"
+              placeholder="请输入账号"
+              autocomplete="username"
+            />
           </el-form-item>
           <el-form-item label="密码">
             <el-input
@@ -68,7 +86,13 @@ async function submit(): Promise<void> {
               @keyup.enter="submit"
             />
           </el-form-item>
-          <el-button class="btn-glow mt-8 w-full" type="primary" size="large" :loading="loading" @click="submit">
+          <el-button
+            class="mt-8 w-full"
+            type="primary"
+            size="large"
+            :loading="loading"
+            @click="submit"
+          >
             登录
           </el-button>
         </el-form>

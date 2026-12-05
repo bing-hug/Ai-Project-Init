@@ -4,10 +4,12 @@ import { fetchEvent } from '@/api/annual'
 import type { EventItem, LocalBooking } from '@/types/annual'
 import { formatDateTime, formatTimeRange } from '@/utils/datetime'
 import { readLocalBooking } from '@/hooks/useLocalBooking'
+import { THEME_COLORS } from '@/utils/theme'
 
 const route = useRoute()
 const router = useRouter()
 const eventId = String(route.query.eventId || '')
+const visitorToken = String(route.query.visitorToken || '')
 const booking = ref<LocalBooking | null>(null)
 const event = ref<EventItem | null>(null)
 const cardUrl = ref('')
@@ -32,7 +34,7 @@ async function load(): Promise<void> {
   await buildCard()
 }
 
-/** 把签到二维码、姓名、届别画进同一张图，保存下来也能对上人 */
+/** 把签到二维码和预约资料画进同一张图，保存下来也能对上人 */
 async function buildCard(): Promise<void> {
   if (!booking.value) {
     return
@@ -40,7 +42,7 @@ async function buildCard(): Promise<void> {
   const qr = await QRCode.toDataURL(booking.value.code, {
     width: 920,
     margin: 0,
-    color: { dark: '#0A0B0D', light: '#FFFFFF' }
+    color: { dark: THEME_COLORS.qrDark, light: THEME_COLORS.qrLight }
   })
   const qrImage = await loadImage(qr)
   if (document.fonts?.ready) {
@@ -49,63 +51,70 @@ async function buildCard(): Promise<void> {
 
   const canvas = document.createElement('canvas')
   canvas.width = 720
-  canvas.height = 940
+  canvas.height = 1000
   const ctx = canvas.getContext('2d')
   if (!ctx) {
     return
   }
-  const ink = '#0A0B0D'
-  const muted = '#8A9099'
   const font = '"PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif'
 
-  ctx.fillStyle = '#FFFFFF'
+  ctx.fillStyle = THEME_COLORS.pageBg
   ctx.fillRect(0, 0, canvas.width, canvas.height)
 
-  ctx.fillStyle = '#3AB4EC'
+  ctx.fillStyle = THEME_COLORS.accent
   ctx.fillRect(48, 52, 48, 4)
 
   ctx.textAlign = 'left'
-  ctx.fillStyle = muted
+  ctx.fillStyle = THEME_COLORS.textMuted
   ctx.font = `22px ${font}`
   ctx.fillText('2026 校友年会 · 签到二维码', 48, 96)
 
   const eventName = event.value?.name || booking.value.eventName || '校友年会'
-  ctx.fillStyle = ink
+  ctx.fillStyle = THEME_COLORS.textPrimary
   ctx.font = `600 34px ${font}`
   ctx.fillText(fitText(ctx, eventName, 624), 48, 142)
 
-  ctx.drawImage(qrImage, 130, 182, 460, 460)
+  ctx.drawImage(qrImage, 130, 176, 460, 460)
 
   ctx.textAlign = 'center'
-  ctx.fillStyle = ink
+  ctx.fillStyle = THEME_COLORS.textPrimary
   ctx.font = `600 44px ${font}`
-  ctx.fillText(fitText(ctx, booking.value.name, 600), 360, 700)
+  ctx.fillText(fitText(ctx, booking.value.name, 600), 360, 694)
 
-  ctx.fillStyle = '#5B6470'
-  ctx.font = `28px ${font}`
-  ctx.fillText(booking.value.gradYear || '', 360, 752)
+  ctx.fillStyle = THEME_COLORS.textRegular
+  ctx.font = `26px ${font}`
+  ctx.fillText(fitText(ctx, booking.value.school, 600), 360, 742)
+  ctx.fillText(fitText(ctx, booking.value.unit, 600), 360, 780)
+
+  ctx.fillStyle = THEME_COLORS.textMuted
+  ctx.font = `24px ${font}`
+  ctx.fillText(booking.value.phone, 360, 818)
 
   if (timeRange.value) {
-    ctx.fillStyle = muted
+    ctx.fillStyle = THEME_COLORS.textMuted
     ctx.font = `22px ${font}`
-    ctx.fillText(timeRange.value, 360, 796)
+    ctx.fillText(timeRange.value, 360, 858)
   }
 
-  ctx.strokeStyle = '#E8EEF5'
+  ctx.strokeStyle = THEME_COLORS.divider
   ctx.lineWidth = 1
   ctx.beginPath()
-  ctx.moveTo(100, 836)
-  ctx.lineTo(620, 836)
+  ctx.moveTo(100, 900)
+  ctx.lineTo(620, 900)
   ctx.stroke()
 
-  ctx.fillStyle = muted
+  ctx.fillStyle = THEME_COLORS.textMuted
   ctx.font = `22px ${font}`
-  ctx.fillText('入场时出示此码，工作人员扫码核销', 360, 884)
+  ctx.fillText('入场时出示此码，工作人员扫码核销', 360, 944)
 
   cardUrl.value = canvas.toDataURL('image/png')
 }
 
-function fitText(ctx: CanvasRenderingContext2D, text: string, maxWidth: number): string {
+function fitText(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  maxWidth: number
+): string {
   if (ctx.measureText(text).width <= maxWidth) {
     return text
   }
@@ -135,30 +144,65 @@ function downloadCard(): void {
   link.click()
 }
 
+function editBooking(): void {
+  if (!visitorToken) {
+    return
+  }
+  router.push({
+    path: '/booking',
+    query: { eventId, visitorToken, edit: '1' }
+  })
+}
+
 onMounted(load)
 </script>
 
 <template>
-  <div class="min-h-full page-bg-color pb-24">
-    <div class="bg-theme-color px-20 pt-28 pb-40 text-white">
-      <div class="font-12 leading-18 opacity-80">签到二维码</div>
-      <div class="mt-8 font-28 font-semibold leading-36">{{ booking?.eventName || '' }}</div>
-      <div v-if="event" class="mt-12 font-14 leading-22 opacity-90">{{ timeRange }}</div>
+  <div class="h-full overflow-y-auto page-bg-color pb-safe">
+    <div
+      class="relative overflow-hidden bg-gradient-to-br from-wine to-theme-color px-20 pt-28 pb-40 text-white"
+    >
+      <div class="h-3 w-40 rounded-full bg-gold" />
+      <div class="mt-12 font-12 leading-18 text-gold/70">签到二维码</div>
+      <div class="mt-8 font-28 font-semibold leading-36">
+        {{ booking?.eventName || '' }}
+      </div>
+      <div v-if="event" class="mt-12 font-14 leading-22 text-white/60">
+        {{ timeRange }}
+      </div>
     </div>
 
-    <div class="px-16 -mt-16">
+    <div class="px-16 -mt-16 mb-24">
       <div class="card-base px-20 py-24">
         <div class="flex-col-center">
-          <img v-if="cardUrl" :src="cardUrl" class="w-280 rounded-8 border border-hairline" alt="签到二维码" />
+          <img
+            v-if="cardUrl"
+            :src="cardUrl"
+            class="w-280 rounded-8 border border-gold/40"
+            alt="签到二维码"
+          />
           <div class="mt-16 text-center font-12 leading-18 text-muted">
             {{ isTouch ? '长按图片保存到相册' : '右键图片可另存为' }}
           </div>
         </div>
-        <div class="mt-24 flex justify-between border-t border-hairline pt-16">
+        <div class="mt-24 flex justify-between border-t border-line pt-16">
           <span class="font-14 leading-22 text-muted">预约时间</span>
           <span class="font-14 leading-22 text-ink tabular-nums">
             {{ formatDateTime(booking?.createdAt) }}
           </span>
+        </div>
+        <div
+          v-if="visitorToken"
+          class="mt-8 flex justify-between border-t border-line pt-16"
+        >
+          <span class="font-14 leading-22 text-muted">预约资料</span>
+          <button
+            type="button"
+            class="font-14 leading-22 text-theme-color"
+            @click="editBooking"
+          >
+            修改资料
+          </button>
         </div>
         <el-button
           v-if="!isTouch"

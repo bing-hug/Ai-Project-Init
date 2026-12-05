@@ -1,10 +1,16 @@
 <script setup lang="ts">
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { downloadBookingList, fetchBookings, fetchEvents, removeBooking } from '@/api/annual'
+import {
+  downloadBookingList,
+  fetchBookings,
+  fetchEvents,
+  removeBooking
+} from '@/api/annual'
 import type { BookingItem, BookingPage, EventItem } from '@/types/annual'
-import { formatDateTime } from '@/utils/datetime'
 import AdminShell from './components/AdminShell.vue'
 import EventPicker from './components/EventPicker.vue'
+import BookingDetailDrawer from './components/BookingDetailDrawer.vue'
+import BookingTable from './components/BookingTable.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -57,11 +63,15 @@ function openDetail(row: BookingItem): void {
 
 async function remove(row: BookingItem): Promise<void> {
   try {
-    await ElMessageBox.confirm('删除后该预约的签到二维码同时失效', '删除预约 ' + row.name, {
-      confirmButtonText: '删除',
-      cancelButtonText: '取消',
-      type: 'warning'
-    })
+    await ElMessageBox.confirm(
+      '删除后该预约的签到二维码同时失效',
+      '删除预约 ' + row.name,
+      {
+        confirmButtonText: '删除',
+        cancelButtonText: '取消',
+        type: 'warning'
+      }
+    )
   } catch {
     return
   }
@@ -104,8 +114,12 @@ onMounted(loadEvents)
     <div class="flex items-end justify-between">
       <div>
         <div class="page-kicker">GUESTS</div>
-        <div class="mt-4 font-28 font-semibold leading-36 text-ink">预约名单</div>
-        <div class="mt-4 font-14 leading-22 text-muted">搜索、核对签到状态、导出给签到台</div>
+        <div class="mt-4 font-28 font-semibold leading-36 text-ink">
+          预约名单
+        </div>
+        <div class="mt-4 font-14 leading-22 text-muted">
+          搜索、核对签到状态、导出给签到台
+        </div>
       </div>
       <div class="flex items-center gap-12">
         <EventPicker v-model="eventId" :events="events" />
@@ -118,7 +132,7 @@ onMounted(loadEvents)
         <el-input
           v-model="keyword"
           class="w-260"
-          placeholder="搜索姓名"
+          placeholder="搜索学校 / 姓名 / 手机号 / 单位"
           clearable
           @keyup.enter="search"
           @clear="search"
@@ -137,36 +151,12 @@ onMounted(loadEvents)
     </div>
 
     <div class="mt-16 card-base overflow-hidden pl-12 pr-12 pt-4">
-      <el-table v-loading="loading" :data="data?.list || []" size="large" class="admin-table">
-        <el-table-column prop="name" label="姓名" min-width="160" />
-        <el-table-column prop="gradYear" label="届别" min-width="160" />
-        <el-table-column label="状态" width="120">
-          <template #default="{ row }">
-            <el-tag :type="row.signed ? 'success' : 'info'">
-              {{ row.signed ? '已签到' : '未签到' }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column label="签到时间" min-width="200">
-          <template #default="{ row }">
-            <span class="tabular-nums">{{ row.signed ? formatDateTime(row.signedAt) : '' }}</span>
-          </template>
-        </el-table-column>
-        <el-table-column label="预约时间" min-width="200">
-          <template #default="{ row }">
-            <span class="tabular-nums">{{ formatDateTime(row.createdAt) }}</span>
-          </template>
-        </el-table-column>
-        <el-table-column label="操作" width="160" align="right">
-          <template #default="{ row }">
-            <el-button text @click="openDetail(row)">详情</el-button>
-            <el-button text type="danger" @click="remove(row)">删除</el-button>
-          </template>
-        </el-table-column>
-        <template #empty>
-          <div class="py-24 text-meta">暂无预约</div>
-        </template>
-      </el-table>
+      <BookingTable
+        :list="data?.list || []"
+        :loading="loading"
+        @detail="openDetail"
+        @remove="remove"
+      />
 
       <div class="flex justify-end py-12">
         <el-pagination
@@ -181,37 +171,10 @@ onMounted(loadEvents)
       </div>
     </div>
 
-    <el-drawer v-model="drawerOpen" title="预约详情" size="420">
-      <div v-if="detail" class="flex flex-col gap-16">
-        <div class="flex justify-between">
-          <span class="text-meta">姓名</span>
-          <span class="font-16 text-ink">{{ detail.name }}</span>
-        </div>
-        <div class="flex justify-between">
-          <span class="text-meta">届别</span>
-          <span class="font-16 text-ink">{{ detail.gradYear }}</span>
-        </div>
-        <div class="flex justify-between">
-          <span class="text-meta">状态</span>
-          <el-tag :type="detail.signed ? 'success' : 'info'">
-            {{ detail.signed ? '已签到' : '未签到' }}
-          </el-tag>
-        </div>
-        <div class="flex justify-between">
-          <span class="text-meta">签到时间</span>
-          <span class="tabular-nums text-ink">{{ formatDateTime(detail.signedAt) || '—' }}</span>
-        </div>
-        <div class="flex justify-between">
-          <span class="text-meta">预约时间</span>
-          <span class="tabular-nums text-ink">{{ formatDateTime(detail.createdAt) }}</span>
-        </div>
-        <div class="flex justify-between">
-          <span class="text-meta">预约编号</span>
-          <span class="font-12 text-muted">{{ detail.id }}</span>
-        </div>
-      </div>
-    </el-drawer>
+    <BookingDetailDrawer
+      :open="drawerOpen"
+      :detail="detail"
+      @update:open="drawerOpen = $event"
+    />
   </AdminShell>
 </template>
-
-

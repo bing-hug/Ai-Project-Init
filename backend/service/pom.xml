@@ -5,21 +5,21 @@
     <modelVersion>4.0.0</modelVersion>
 
     <parent>
-        <groupId>com.aiproject.init</groupId>
-        <artifactId>aiproject-init-backend</artifactId>
+        <groupId>com.annualmeeting</groupId>
+        <artifactId>annual-meeting-backend</artifactId>
         <version>0.0.1-SNAPSHOT</version>
     </parent>
 
-    <artifactId>aiproject-init-service</artifactId>
+    <artifactId>annual-meeting-service</artifactId>
     <packaging>jar</packaging>
 
-    <name>aiproject-init-service</name>
+    <name>annual-meeting-service</name>
     <description>Web 层 + 业务实现 + 持久层，唯一可执行模块</description>
 
     <dependencies>
         <dependency>
-            <groupId>com.aiproject.init</groupId>
-            <artifactId>aiproject-init-contract</artifactId>
+            <groupId>com.annualmeeting</groupId>
+            <artifactId>annual-meeting-contract</artifactId>
         </dependency>
 
         <dependency>

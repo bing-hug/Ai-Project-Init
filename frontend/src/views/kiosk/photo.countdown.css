@@ -1,0 +1,39 @@
+/* 拍照倒计时遮罩与取消按钮 */
+.countdown-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: rgba(36, 16, 18, 0.28);
+  backdrop-filter: blur(2px);
+}
+
+.countdown-number {
+  color: #fff;
+  font-size: clamp(130px, 16vw, 220px);
+  font-weight: 700;
+  letter-spacing: -10px;
+  line-height: 0.9;
+  animation: count-pop 0.9s ease both;
+}
+
+.countdown-text {
+  margin-top: 20px;
+  color: rgba(255, 255, 255, 0.82);
+  font-size: 14px;
+  letter-spacing: 2px;
+}
+
+.countdown-cancel {
+  margin-top: 28px;
+  padding: 7px 16px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: rgba(255, 255, 255, 0.7);
+  background: transparent;
+  font-size: 12px;
+  cursor: pointer;
+}

@@ -1,0 +1,42 @@
+/* 摄像头不可用时的错误占位与操作按钮 */
+.camera-error {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 30px;
+  background: rgba(36, 16, 18, 0.86);
+  text-align: center;
+}
+
+.camera-error-title {
+  font-size: 20px;
+  font-weight: 650;
+}
+
+.camera-error-text {
+  max-width: 280px;
+  margin-top: 10px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.camera-error-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.ghost-small {
+  padding: 9px 14px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.06);
+  font-size: 12px;
+  cursor: pointer;
+}

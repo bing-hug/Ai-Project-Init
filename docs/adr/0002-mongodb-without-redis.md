@@ -1,6 +1,12 @@
 # 数据只落 MongoDB，不引入 Redis
 
-脚手架默认是 MySQL 8.4 + Redis 7.4（`docker-compose.*.yml`、`application-local.yml` 的数据源与缓存配置），但当前后端尚未接入任何持久层，配置本身是空转的。本次会议系统明确要求数据改用 MongoDB、不要 Redis，因此决定：持久层用 Spring Data MongoDB 单实例，`docker-compose` 删掉 mysql 与 redis 两个服务，`application-local.yml` 换成 `spring.data.mongodb.uri`。
+脚手架默认是 MySQL 8.4 + Redis 7.4，但本次会议系统明确要求数据改用 MongoDB、不要 Redis，因此决定：持久层用 Spring Data MongoDB 单实例，库名 `annual_meeting`；`docker-compose.*.yml` 只保留 `mongo:7`（本地映射 27017，生产走容器网络），后端通过 `MONGO_URI` 连接，不引入 Redis。
+
+落地形态：
+
+- 本地：`docker-compose.dev.yml` 的 `annual-meeting-mongo`，卷 `annual-meeting-mongo-data`，默认 `mongodb://localhost:27017/annual_meeting`。
+- 生产：`docker-compose.prod.yml` 的 `mongo` 服务 + `MONGO_URI=mongodb://mongo:27017/annual_meeting`，后端 `depends_on` 等 healthcheck 通过。
+- 集合与索引由 Spring Data 实体上的 `@Document` / `@CompoundIndex` 定义，启动时创建；不再有 `sql/` 建表脚本。
 
 由此带来的后果：会话不能靠 Redis 存，管理员登录走无状态 JWT；签到判定、海报任务、视频状态全部以 Mongo 为唯一真相源，不做缓存层，热点读直接打库（本场规模 1000 人、峰值 300/5 分钟，Mongo 单实例够用）；文件与视频本体不存 Mongo，落本地卷。
 

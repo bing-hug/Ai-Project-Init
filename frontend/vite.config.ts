@@ -129,8 +129,8 @@ export default defineConfig(({ mode }: ConfigEnv): UserConfig => {
       // 让同一局域网里的手机能打开二维码里的地址
       host: true,
       proxy: {
-        // 后端本身就以 /xuankeApi 开头，这里不能再 rewrite，否则会 404
-        '/xuankeApi': {
+        // 后端本身就以 /annual-meetings 开头，这里不能再 rewrite，否则会 404
+        '/annual-meetings': {
           target: apiTarget,
           changeOrigin: true,
           // 海报与大合照是同步长请求，代理不能提前断开
@@ -143,4 +143,3 @@ export default defineConfig(({ mode }: ConfigEnv): UserConfig => {
     }
   }
 })
-

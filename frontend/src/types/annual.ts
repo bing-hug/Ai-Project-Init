@@ -1,6 +1,7 @@
 export type EventStatus = 'NOT_STARTED' | 'RUNNING' | 'ENDED'
 export type AdminRole = 'ADMIN' | 'MANAGER'
-export type PosterKind = 'POSTER' | 'GROUP'
+export type PosterKind = 'POSTER' | 'PHOTO' | 'GROUP'
+export type KioskAssetKind = 'OUTFIT' | 'BACKGROUND'
 export type ScanStatus =
   | 'SIGNED'
   | 'ALREADY_SIGNED'
@@ -61,8 +62,10 @@ export interface EventPayload {
 export interface BookingItem {
   id: string
   eventId: string
+  school: string
   name: string
-  gradYear: string
+  phone: string
+  unit: string
   signed: boolean
   signedAt: string | null
   createdAt: string
@@ -85,8 +88,11 @@ export interface BookingResult {
   code: string
   eventId: string
   eventName: string
+  school: string
   name: string
-  gradYear: string
+  phone: string
+  unit: string
+  signed: boolean
   startAt: string
   createdAt: string
 }
@@ -95,20 +101,31 @@ export interface ScanResult {
   status: ScanStatus
   message: string
   eventName: string | null
+  school?: string
   name?: string
-  gradYear?: string
+  phone?: string
+  unit?: string
   signedAt?: string | null
   startAt?: string
   bookingId?: string
 }
 
-export interface PosterTemplate {
+export interface KioskAsset {
   id: string
+  kind: KioskAssetKind
   name: string
-  styleKey: string
   prompt: string
-  thumbUrl: string | null
-  backgroundUrl: string | null
+  imageUrl: string
+  enabled: boolean
+  sort: number
+  createdAt: string
+}
+
+export interface KioskAssetPayload {
+  id?: string
+  kind: KioskAssetKind
+  name: string
+  prompt: string
   enabled: boolean
   sort: number
 }
@@ -116,8 +133,13 @@ export interface PosterTemplate {
 export interface PosterAiInput {
   prompt: string
   image: string
-  styleKey: string
-  template: string
+  imageEncoding?: string
+  outfit: string
+  background: string
+  outfitImage: string
+  backgroundImage: string
+  outfitImagePayload?: string
+  backgroundImagePayload?: string
 }
 
 export interface PosterItem {
@@ -125,7 +147,10 @@ export interface PosterItem {
   kind: PosterKind
   url: string
   photoUrl: string | null
-  templateId: string | null
+  outfitId: string | null
+  backgroundId: string | null
+  outfitName: string | null
+  backgroundName: string | null
   aiInput: PosterAiInput | null
   sourceImageUrl?: string | null
   createdAt: string
@@ -135,6 +160,8 @@ export interface PosterResult {
   posterId: string
   posterUrl: string
   photoUrl: string
+  outfitName: string
+  backgroundName: string
 }
 
 export interface GroupResult {
@@ -183,9 +210,11 @@ export interface AdminAccount {
 export interface LocalBooking {
   bookingId: string
   code: string
-  name: string
-  gradYear: string
   eventName: string
+  school: string
+  name: string
+  phone: string
+  unit: string
   startAt: string
   createdAt: string
 }

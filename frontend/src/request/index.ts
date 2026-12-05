@@ -8,8 +8,8 @@ import axios from 'axios'
 import type { ApiResponse, AxiosStatic } from './type.ts'
 import { ElMessage } from 'element-plus'
 
-// 统一前缀：开发期由 Vite 代理、生产由 Nginx 转发，前后端都保持 /xuankeApi，不做前缀增删
-const baseURL = import.meta.env.VITE_API_BASE_URL || '/xuankeApi'
+// 统一前缀：开发期由 Vite 代理、生产由 Nginx 转发，前后端都保持 /annual-meetings，不做前缀增删
+const baseURL = import.meta.env.VITE_API_BASE_URL || '/annual-meetings'
 
 const http = axios.create({
   baseURL,
@@ -32,8 +32,8 @@ const handleRequestError = (error: unknown) => {
       showError('网络开小差啦，请稍后重试~')
     } else {
       if (typedError.response?.status === 401) {
-        localStorage.removeItem('xuanke-token')
-        localStorage.removeItem('xuanke-user')
+        localStorage.removeItem('annual-meeting-token')
+        localStorage.removeItem('annual-meeting-user')
         if (location.hash.indexOf('#/admin') === 0) {
           location.hash = '#/admin/login'
         }
@@ -49,7 +49,7 @@ const handleRequestError = (error: unknown) => {
 }
 
 http.interceptors.request.use((config: InternalAxiosRequestConfig) => {
-  const token = localStorage.getItem('xuanke-token')
+  const token = localStorage.getItem('annual-meeting-token')
   if (token) {
     config.headers.set('Authorization', 'Bearer ' + token)
   }
@@ -132,7 +132,3 @@ http.DELETE = async <T>(
 }
 
 export default http
-
-
-
-

@@ -1,6 +1,6 @@
 import type { LocalBooking } from '@/types/annual'
 
-const PREFIX = 'xuanke-booking-'
+const PREFIX = 'annual-meeting-booking-'
 
 export function readLocalBooking(eventId: string): LocalBooking | null {
   const raw = localStorage.getItem(PREFIX + eventId)

@@ -41,3 +41,7 @@ AGENTS.local.md
 *.key
 *.p12
 *.jks
+data/*
+
+# 运行日志
+*.log

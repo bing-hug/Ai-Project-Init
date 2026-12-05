@@ -1,0 +1,257 @@
+/* 服装 / 背景选择阶段 */
+.style-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: min(1180px, 100%);
+  height: 100%;
+  min-height: 0;
+  justify-content: center;
+}
+
+.asset-heading {
+  flex: none;
+  padding: 0 4px;
+}
+
+.asset-kicker {
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 2.4px;
+}
+
+.asset-title {
+  margin: 10px 0 0;
+  color: #fff;
+  font-size: clamp(30px, 3.2vw, 46px);
+  font-weight: 700;
+  letter-spacing: 1px;
+  line-height: 1.15;
+}
+
+.asset-hint {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+  letter-spacing: 0.4px;
+}
+
+.asset-grid {
+  flex: 1;
+  min-height: 0;
+}
+
+.style-grid {
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  min-height: 0;
+}
+
+.style-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.03);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    transform 0.22s ease,
+    border-color 0.22s ease;
+}
+
+.style-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--accent);
+}
+
+.style-card.selected {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px rgba(214, 179, 106, 0.45);
+}
+
+.style-image {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.style-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 30%;
+  transition: transform 0.35s ease;
+}
+
+.style-card:hover .style-image img {
+  transform: scale(1.035);
+}
+
+.thumb-fallback {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  place-items: center;
+  color: rgba(255, 255, 255, 0.7);
+  background: rgba(255, 255, 255, 0.06);
+  font-size: 48px;
+  font-weight: 800;
+}
+
+.style-meta {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 14px 18px 16px;
+}
+
+.style-name {
+  overflow: hidden;
+  color: #fff;
+  font-size: 20px;
+  font-weight: 650;
+  letter-spacing: 0.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.asset-check {
+  flex: none;
+  padding: 2px 8px;
+  border: 1px solid rgba(214, 179, 106, 0.6);
+  border-radius: 999px;
+  color: var(--accent);
+  font-size: 11px;
+  letter-spacing: 1px;
+}
+
+.empty-templates {
+  display: grid;
+  min-height: 280px;
+  place-items: center;
+  border: 1px dashed var(--line);
+  border-radius: 18px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.style-pager {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.pager-button {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.04);
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    border-color 0.2s ease,
+    background 0.2s ease;
+}
+
+.pager-button:hover {
+  border-color: var(--accent);
+  background: rgba(214, 179, 106, 0.12);
+}
+
+.pager-center {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.pager-label {
+  color: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 1.4px;
+}
+
+.pager-dots {
+  display: flex;
+  gap: 5px;
+}
+
+.pager-dots i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.2);
+  transition:
+    width 0.2s ease,
+    background 0.2s ease;
+}
+
+.pager-dots i.active {
+  width: 16px;
+  border-radius: 4px;
+  background: var(--accent);
+}
+
+@media (max-height: 820px) {
+  .style-grid {
+    gap: 14px;
+  }
+
+  .style-meta {
+    padding: 10px 13px 11px;
+  }
+
+  .style-name {
+    font-size: 20px;
+  }
+}
+
+/* 宽屏一体机：四张素材一排展开，图窗固定 3:4，完整显示服装与背景。 */
+@media (min-width: 1000px) and (min-aspect-ratio: 1/1) {
+  .style-layout {
+    width: min(1320px, 100%);
+    gap: 16px;
+  }
+
+  .style-grid {
+    flex: none;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-rows: none;
+    gap: 16px;
+  }
+
+  .style-image {
+    flex: none;
+    aspect-ratio: 3 / 4;
+  }
+
+  .style-image img {
+    object-fit: contain;
+    object-position: center;
+  }
+
+  .style-meta {
+    padding: 12px 14px 14px;
+  }
+}

@@ -138,20 +138,28 @@ types/              unplugin 自动生成的 auto-imports.d.ts 等，**禁止手
 
 ### 5.4 颜色走已有的类，不写死 hex
 
+鎏金·现代年会风：米白暖灰底 + 深酒红主色 + 小面积香槟金点缀；成功/失败为签到状态色。
+
 | 类名 | 值 | 用途 |
 | --- | --- | --- |
-| `text-theme-color` / `bg-theme-color` | `#3AB4EC` | 主题色（唯一来源 `theme.colors['theme-color']`） |
-| `page-bg-color` | `#F0F3F5` | 页面底色 |
-| `main-text-color` | `#6D7479` | 正文文字 |
-| `bg-surface-strong` | `#EEF0F3` | 次按钮、标签底、表头 |
-| `border-hairline` | `#DEE1E6` | 表格行、输入框描边 |
-| `text-ink` | `#0A0B0D` | 标题、关键数字 |
-| `text-muted` | `#7C828A` | 时间、场次名、说明 |
-| `text-success` / `bg-success` | `#05B169` | **只用于签到成功** |
-| `text-danger` / `bg-danger` | `#CF202F` | **只用于核销失败 / 已签到** |
-| `bg-disabled` | `#A8B8CC` | 按钮禁用底 |
+| `text-theme-color` / `bg-theme-color` | `#9F2236` | 主动作色：主按钮、链接、kicker、分段选中、开关 |
+| `text-gold` / `bg-gold` | `#D6B36A` | **仅小面积点缀**：侧栏竖条、hero 光线/数字/进度条、成功圆环 |
+| `page-bg-color` | `#FAF7F2` | 页面底色 |
+| `bg-card` | `#FFFFFF` | 白卡底 |
+| `bg-surface` | `#F1ECE3` | 次按钮、标签底、表头、占位 |
+| `border-line` / `bg-line` | `#E7DFD2` | 卡片、输入框、表格分隔 |
+| `text-ink` | `#231F20` | 标题、关键数字 |
+| `main-text-color` | `#231F20` | 正文文字 |
+| `text-muted` | `#8A7F76` | 时间、场次名、说明 |
+| `bg-wine` | `#3A151C` | hero/品牌区/手机头图深底 |
+| `bg-wine-dark` | `#241012` | 侧栏、kiosk 底 |
+| `text-success` / `bg-success` | `#9F2236` | **只用于已签到** |
+| `text-danger` / `bg-danger` | `#C0394A` | **只用于核销失败** |
+| `bg-disabled` | `rgba(35,31,32,0.25)` | 按钮禁用底 |
 
-绿与红是状态色，不是品牌色：装饰、强调一律用主题色。
+成功/失败是状态色，不是品牌色：装饰、强调一律用深红或香槟金。卡片为白底 + 1px 米灰线 + 轻阴影 + 12~16px 圆角；无网格/粒子/大光斑/传统纹样。
+
+Canvas / JS 渲染必需的色值统一引用 `src/utils/theme.ts` 导出的常量，不在 `.vue` 内写 hex。
 
 `theme-color` 只在 `theme.colors` 里定义一次（`rules` 里没有同名类），所以裸 `theme-color`
 **不产出任何样式**：文字用 `text-theme-color`，背景用 `bg-theme-color`。
@@ -217,9 +225,9 @@ export const useXxxStore = defineStore('xxx', () => {
 ## 9. 请求
 
 - axios 只允许出现在 `src/api/`。
-- 开发代理：`/xuankeApi` → `VITE_API_PROXY_TARGET`（默认 `http://localhost:8080`），**必须原样转发**，
-  不做 rewrite。后端只有一个入口 `/xuankeApi?cmd=&mode=`，删前缀会 404。
-  **代码里只写 `/xuankeApi`**，参数由 `src/api/annual.ts` 统一拼，不要拼域名、不要写 `http://`；生产由 Nginx 同源转发。
+- 开发代理：`/annual-meetings` → `VITE_API_PROXY_TARGET`（默认 `http://localhost:8080`），**必须原样转发**，
+  不做 rewrite。后端只有一个入口 `/annual-meetings?cmd=&mode=`，删前缀会 404。
+  **代码里只写 `/annual-meetings`**，参数由 `src/api/annual.ts` 统一拼，不要拼域名、不要写 `http://`；生产由 Nginx 同源转发。
 - 函数必须有明确返回类型，响应结构定义在 `src/types/index.ts`。
 - 异步必须有 `try/catch` 或 `.catch()`；错误提示面向用户，不透出堆栈。
 

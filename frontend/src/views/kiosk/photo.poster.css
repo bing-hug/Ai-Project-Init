@@ -1,0 +1,130 @@
+/* 海报阶段：预览帧、二维码卡片与操作按钮 */
+.poster-layout {
+  display: grid;
+  grid-template-columns: auto minmax(340px, 440px);
+  gap: clamp(48px, 6vw, 94px);
+  align-items: center;
+  width: min(1320px, 100%);
+}
+
+.poster-frame {
+  height: min(78vh, 820px);
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  border: 1px solid rgba(214, 179, 106, 0.3);
+  border-radius: 18px;
+  background: #fff;
+}
+
+.poster-frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #fff;
+}
+
+/* 横版多人海报使用横向预览框，不再把照片塞进竖版白框。 */
+.poster-frame.is-landscape {
+  width: min(48vw, 760px);
+  height: auto;
+  aspect-ratio: auto;
+}
+
+.poster-frame.is-landscape img {
+  height: auto;
+}
+
+.qr-card {
+  width: 190px;
+  margin-top: 26px;
+  padding: 13px;
+  border-radius: 16px;
+  background: #fff;
+}
+
+.qr-card img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+}
+
+.qr-loading {
+  display: grid;
+  width: 100%;
+  aspect-ratio: 1;
+  place-items: center;
+  color: rgba(36, 16, 18, 0.6);
+  font-size: 12px;
+}
+
+.qr-hint {
+  margin-top: 10px;
+  color: var(--muted);
+  font-size: 12px;
+  letter-spacing: 1px;
+}
+
+.poster-actions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 24px;
+}
+
+.action-secondary,
+.action-primary {
+  padding: 13px 12px;
+  border-radius: 11px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.action-secondary {
+  border: 1px solid var(--line);
+  color: rgba(255, 255, 255, 0.8);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.action-secondary:hover {
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.action-primary {
+  border: 0;
+  color: #241012;
+  background: var(--accent);
+}
+
+.action-primary:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+.selected-style {
+  margin-top: 18px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.selected-style strong {
+  color: rgba(255, 255, 255, 0.72);
+  font-weight: 600;
+}
+
+@media (max-height: 820px) {
+  .poster-frame {
+    height: min(74vh, 600px);
+  }
+
+  .qr-card {
+    width: 150px;
+    margin-top: 16px;
+  }
+
+  .poster-actions {
+    margin-top: 16px;
+  }
+}

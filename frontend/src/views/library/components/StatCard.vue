@@ -21,7 +21,10 @@ defineProps<{
       {{ value }}
     </div>
     <div class="relative mt-10 flex items-center gap-8">
-      <span class="h-3 w-24 rounded-full" :class="tone === 'theme' ? 'bg-theme-color' : 'bg-hairline'" />
+      <span
+        class="h-3 w-24 rounded-full"
+        :class="tone === 'theme' ? 'bg-theme-color' : 'bg-line'"
+      />
       <span v-if="hint" class="font-12 leading-18 text-muted">{{ hint }}</span>
     </div>
   </div>

@@ -1,10 +1,11 @@
 /* ============================================================
- * 全局样式：只承载「布局 + 排版基线」
- * 设计色值统一在 uno.config.ts，本文件不出现任何色值字面量。
+ * 全局样式：只承载「布局 + 排版基线 + EP 浅色变量」
+ * 设计色值统一在 uno.config.ts，本文件不出现旧主题色残留。
  * 改设计时：色/字号/圆角改 uno.config.ts，字体族与布局基线改这里。
  * ============================================================ */
 
-:root {
+/* html:root 提高特异性，压过 Element Plus 按需注入的同级 :root 变量 */
+html:root {
   font-family: system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
   line-height: 1.5;
   font-weight: 400;
@@ -12,6 +13,85 @@
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+
+  /* Element Plus 浅色主题变量：主色跟随深红，表面/文字/描边走米白暖灰取值 */
+  --el-color-primary: #9F2236;
+  --el-color-primary-rgb: 159, 34, 54;
+  --el-color-primary-light-3: rgba(159, 34, 54, 0.72);
+  --el-color-primary-light-5: rgba(159, 34, 54, 0.5);
+  --el-color-primary-light-7: rgba(159, 34, 54, 0.28);
+  --el-color-primary-light-8: rgba(159, 34, 54, 0.18);
+  --el-color-primary-light-9: rgba(159, 34, 54, 0.1);
+  --el-color-primary-dark-2: rgba(159, 34, 54, 0.82);
+
+  --el-color-success: #9F2236;
+  --el-color-success-rgb: 159, 34, 54;
+  --el-color-success-light-3: rgba(159, 34, 54, 0.72);
+  --el-color-success-light-5: rgba(159, 34, 54, 0.5);
+  --el-color-success-light-7: rgba(159, 34, 54, 0.28);
+  --el-color-success-light-8: rgba(159, 34, 54, 0.18);
+  --el-color-success-light-9: rgba(159, 34, 54, 0.1);
+  --el-color-success-dark-2: rgba(159, 34, 54, 0.82);
+
+  --el-color-warning: #B8893E;
+  --el-color-warning-rgb: 184, 137, 62;
+  --el-color-warning-light-3: rgba(184, 137, 62, 0.72);
+  --el-color-warning-light-5: rgba(184, 137, 62, 0.5);
+  --el-color-warning-light-7: rgba(184, 137, 62, 0.28);
+  --el-color-warning-light-8: rgba(184, 137, 62, 0.18);
+  --el-color-warning-light-9: rgba(184, 137, 62, 0.1);
+  --el-color-warning-dark-2: rgba(184, 137, 62, 0.82);
+
+  --el-color-danger: #C0394A;
+  --el-color-danger-rgb: 192, 57, 74;
+  --el-color-danger-light-3: rgba(192, 57, 74, 0.72);
+  --el-color-danger-light-5: rgba(192, 57, 74, 0.5);
+  --el-color-danger-light-7: rgba(192, 57, 74, 0.28);
+  --el-color-danger-light-8: rgba(192, 57, 74, 0.18);
+  --el-color-danger-light-9: rgba(192, 57, 74, 0.1);
+  --el-color-danger-dark-2: rgba(192, 57, 74, 0.82);
+  --el-color-error: #C0394A;
+  --el-color-error-rgb: 192, 57, 74;
+  --el-color-error-light-3: rgba(192, 57, 74, 0.72);
+  --el-color-error-light-5: rgba(192, 57, 74, 0.5);
+  --el-color-error-light-7: rgba(192, 57, 74, 0.28);
+  --el-color-error-light-8: rgba(192, 57, 74, 0.18);
+  --el-color-error-light-9: rgba(192, 57, 74, 0.1);
+  --el-color-error-dark-2: rgba(192, 57, 74, 0.82);
+
+  --el-color-info: #8A7F76;
+  --el-color-info-rgb: 138, 127, 118;
+  --el-color-info-light-3: rgba(138, 127, 118, 0.72);
+  --el-color-info-light-5: rgba(138, 127, 118, 0.5);
+  --el-color-info-light-7: rgba(138, 127, 118, 0.28);
+  --el-color-info-light-8: rgba(138, 127, 118, 0.18);
+  --el-color-info-light-9: rgba(138, 127, 118, 0.1);
+  --el-color-info-dark-2: rgba(138, 127, 118, 0.82);
+
+  --el-bg-color: #FFFFFF;
+  --el-bg-color-page: #FAF7F2;
+  --el-bg-color-overlay: #FFFFFF;
+  --el-fill-color: #F1ECE3;
+  --el-fill-color-light: #F5F1EA;
+  --el-fill-color-lighter: #F8F4EE;
+  --el-fill-color-extra-light: #F8F4EE;
+  --el-fill-color-dark: #EDE6DA;
+  --el-fill-color-darker: #E7DFD2;
+  --el-fill-color-blank: #FFFFFF;
+  --el-text-color-primary: #231F20;
+  --el-text-color-regular: #3A3335;
+  --el-text-color-secondary: #8A7F76;
+  --el-text-color-placeholder: #A89F96;
+  --el-text-color-disabled: #B9B0A6;
+  --el-border-color: #E7DFD2;
+  --el-border-color-light: #EDE6DA;
+  --el-border-color-lighter: #EDE6DA;
+  --el-border-color-extra-light: #F2ECE2;
+  --el-border-color-dark: #D9CFBF;
+  --el-border-color-darker: #C9BCA8;
+  --el-mask-color: rgba(35, 31, 32, 0.45);
+  --el-overlay-color: rgba(35, 31, 32, 0.45);
+  --el-disabled-bg-color: #F1ECE3;
 }
 
 html,
@@ -20,6 +100,8 @@ body {
   padding: 0;
   width: 100%;
   height: 100%;
+  background-color: #FAF7F2;
+  color: #231F20;
 }
 
 *,
@@ -36,7 +118,7 @@ body {
   margin: 0;
 }
 
-/* 不锁横屏：竖屏就是竖屏，不做旋转，宽高由 100vw/100vh + px→vw 自适应 */
+/* 不锁横屏：竖屏就是竖屏、横屏就是横屏，宽高由 100vw/100vh + px→vw 自适应 */
 
 /* 全局隐藏滚动条 */
 * {
@@ -49,35 +131,25 @@ body {
 }
 
 /* ============================================================
- * 后台主题件：渐变主按钮、表头与行悬停
- * 后台走「深墨蓝 + 品牌青」的年会请柬风格，颜色与 uno.config.ts 保持一致
+ * 后台主题件：表格、分段筛选、弹窗与主按钮的浅色取值
+ * 颜色与 uno.config.ts token 保持一致
  * ============================================================ */
 
-.btn-glow.el-button--primary {
-  background: linear-gradient(135deg, #3ab4ec 0%, #2c7be5 100%);
-  border-color: transparent;
-  box-shadow: 0 12px 24px -16px rgba(44, 123, 229, 0.95);
-}
-
-.btn-glow.el-button--primary:hover,
-.btn-glow.el-button--primary:focus {
-  background: linear-gradient(135deg, #4dbdf0 0%, #3a86e8 100%);
-  border-color: transparent;
-}
-
-/* 后台所有主按钮统一渐变：页面操作区与弹窗页脚（弹窗挂载在 body 下） */
+/* 主按钮：深红实心米白字，无渐变、无四周发光 */
 .admin-shell .el-button--primary:not(.is-text):not(.is-link),
-.el-dialog .el-button--primary:not(.is-text):not(.is-link) {
-  background: linear-gradient(135deg, #3ab4ec 0%, #2c7be5 100%);
+.el-dialog .el-button--primary:not(.is-text):not(.is-link),
+.el-drawer .el-button--primary:not(.is-text):not(.is-link) {
+  background: var(--el-color-primary);
   border-color: transparent;
-  box-shadow: 0 12px 24px -16px rgba(44, 123, 229, 0.95);
 }
 
 .admin-shell .el-button--primary:not(.is-text):not(.is-link):hover,
 .admin-shell .el-button--primary:not(.is-text):not(.is-link):focus,
 .el-dialog .el-button--primary:not(.is-text):not(.is-link):hover,
-.el-dialog .el-button--primary:not(.is-text):not(.is-link):focus {
-  background: linear-gradient(135deg, #4dbdf0 0%, #3a86e8 100%);
+.el-dialog .el-button--primary:not(.is-text):not(.is-link):focus,
+.el-drawer .el-button--primary:not(.is-text):not(.is-link):hover,
+.el-drawer .el-button--primary:not(.is-text):not(.is-link):focus {
+  background: var(--el-color-primary-light-3);
   border-color: transparent;
 }
 
@@ -86,43 +158,48 @@ body {
 }
 
 .admin-table th.el-table__cell {
-  background: #f6f9fc;
-  color: #7c828a;
+  background: var(--el-fill-color);
+  color: var(--el-text-color-secondary);
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.4px;
-  border-bottom: 1px solid #e8eef5;
+  border-bottom: 1px solid var(--el-border-color-light);
 }
 
 .admin-table td.el-table__cell {
-  border-bottom: 1px solid #eef3f8;
+  border-bottom: 1px solid var(--el-border-color-extra-light);
 }
 
 .admin-table .el-table__row:hover > td.el-table__cell {
-  background: #f4fafe;
+  background: var(--el-fill-color-light);
 }
 
 .admin-table .el-table__row:last-child td.el-table__cell {
   border-bottom: none;
 }
 
-/* 弹窗与抽屉统一一点圆角，和卡片呼应 */
+/* 弹窗与抽屉：白底，细描边 */
 .el-dialog {
+  border: 1px solid var(--el-border-color-light);
   border-radius: 12px;
+  background: var(--el-bg-color-overlay);
+  color: var(--el-text-color-primary);
 }
 
 .el-drawer {
   border-radius: 12px 0 0 12px;
+  background: var(--el-bg-color-overlay);
+  color: var(--el-text-color-primary);
 }
 
-/* 分段筛选：浅描边胶囊，选中后用墨蓝实心 */
+/* 分段筛选：浅色胶囊，选中为深红实心米白字 */
 .admin-seg .el-radio-button__inner {
   margin-right: 8px;
-  border: 1px solid #e4eaf2;
+  border: 1px solid var(--el-border-color-light);
   border-radius: 8px;
-  background: #fff;
+  background: var(--el-fill-color-blank);
   box-shadow: none;
-  color: #6d7479;
+  color: var(--el-text-color-regular);
   padding: 7px 16px;
 }
 
@@ -132,14 +209,12 @@ body {
 }
 
 .admin-seg .el-radio-button__original-radio:checked + .el-radio-button__inner {
-  background: #0f1d31 !important;
-  border-color: #0f1d31 !important;
+  background: var(--el-color-primary) !important;
+  border-color: var(--el-color-primary) !important;
   color: #fff !important;
   box-shadow: none !important;
 }
 
 .admin-seg .el-radio-button__inner:hover {
-  color: #2c7be5;
+  color: var(--el-color-primary);
 }
-
-

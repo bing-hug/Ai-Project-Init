@@ -1,67 +1,44 @@
-# 生产/联调形态：Nginx 同源部署，前端静态资源 + /api 反代到后端
+# 生产/联调形态：Nginx 同源部署，前端静态资源 + /annual-meetings 反代到后端
 # 启动：docker compose -f docker-compose.prod.yml up -d --build
 # 访问：http://localhost:8088
-name: aiproject-init
+name: annual-meeting
 
 services:
-  mysql:
-    image: mysql:8.4
-    container_name: aiproject-init-mysql
+  mongo:
+    image: mongo:7
+    container_name: annual-meeting-mongo
     environment:
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-fullstack_dev_root_password}
-      MYSQL_DATABASE: aiproject_init
-      MYSQL_USER: mall
-      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-mall_dev_password}
       TZ: Asia/Shanghai
-    ports:
-      - "3308:3306"
     volumes:
-      - aiproject-init-mysql-data:/var/lib/mysql
-      - ./sql:/docker-entrypoint-initdb.d:ro
+      - annual-meeting-mongo-data:/data/db
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-p${MYSQL_ROOT_PASSWORD:-fullstack_dev_root_password}"]
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
       interval: 5s
       timeout: 3s
       retries: 20
-      start_period: 20s
-
-  redis:
-    image: redis:7.4-alpine
-    container_name: aiproject-init-redis
-    ports:
-      - "6379:6379"
-    volumes:
-      - aiproject-init-redis-data:/data
-    command: ["redis-server", "--appendonly", "yes"]
-    healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
-      interval: 5s
-      timeout: 3s
-      retries: 20
-      start_period: 5s
+      start_period: 10s
 
   backend:
     build:
       context: ./backend
-    container_name: aiproject-init-backend
+    container_name: annual-meeting-backend
     environment:
-      DB_URL: jdbc:mysql://mysql:3306/aiproject_init?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai
-      DB_USERNAME: mall
-      DB_PASSWORD: ${MYSQL_PASSWORD:-mall_dev_password}
-      REDIS_HOST: redis
+      MONGO_URI: mongodb://mongo:27017/annual_meeting
+      APP_PUBLIC_BASE_URL: ${APP_PUBLIC_BASE_URL:-http://localhost:8088}
+      APP_API_PUBLIC_BASE_URL: ${APP_API_PUBLIC_BASE_URL:-http://localhost:8088}
       TZ: Asia/Shanghai
     depends_on:
-      mysql:
+      mongo:
         condition: service_healthy
-      redis:
-        condition: service_healthy
+    volumes:
+      - annual-meeting-uploads:/app/data/uploads
     expose:
       - "8080"
 
   frontend:
     build:
       context: ./frontend
-    container_name: aiproject-init-frontend
+    container_name: annual-meeting-frontend
     ports:
       - "8088:80"
     volumes:
@@ -70,5 +47,5 @@ services:
       - backend
 
 volumes:
-  aiproject-init-mysql-data:
-  aiproject-init-redis-data:
+  annual-meeting-mongo-data:
+  annual-meeting-uploads:

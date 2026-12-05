@@ -1,0 +1,159 @@
+/* 版本 C：印章 / 票根 */
+.result-seal {
+  padding: 42px 28px 40px;
+  background: transparent;
+}
+
+.seal-watermark {
+  position: absolute;
+  top: 56%;
+  left: 50%;
+  color: rgba(255, 255, 255, 0.026);
+  font-size: 48px;
+  font-weight: 800;
+  letter-spacing: 10px;
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translate(-50%, -50%) rotate(-90deg);
+}
+
+.seal-head {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 28px 0 30px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.seal-emblem {
+  position: relative;
+  display: grid;
+  flex: none;
+  width: 92px;
+  height: 92px;
+  place-items: center;
+  border: 1px solid var(--tone-line);
+  border-radius: 50%;
+  color: var(--tone);
+}
+
+.seal-emblem-ring {
+  position: absolute;
+  inset: 7px;
+  border: 1px dashed var(--tone-line);
+  border-radius: 50%;
+  opacity: 0.7;
+}
+
+.seal-emblem-inner {
+  display: grid;
+  width: 58px;
+  height: 58px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--tone-soft);
+}
+
+.seal-emblem-inner svg {
+  width: 30px;
+  height: 30px;
+}
+
+.seal-copy {
+  min-width: 0;
+}
+
+.seal-kicker {
+  color: var(--tone);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 2.2px;
+}
+
+.seal-copy h1 {
+  margin-top: 8px;
+  font-size: 28px;
+  line-height: 1.05;
+}
+
+.seal-person {
+  margin-top: 8px;
+  overflow: hidden;
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 14px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.seal-body {
+  position: relative;
+  z-index: 1;
+  padding: 28px 0 0;
+}
+
+.seal-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 13px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.seal-row span {
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 12px;
+  letter-spacing: 1px;
+}
+
+.seal-row strong {
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.seal-note {
+  margin-top: 22px;
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.seal-action {
+  position: absolute;
+  right: 28px;
+  bottom: 40px;
+  left: 28px;
+  z-index: 1;
+  padding: 18px 24px;
+  border-radius: 14px;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.seal-action--solid {
+  border: 1px solid transparent;
+  background: #faf7f2;
+  color: #9f2236;
+}
+
+.seal-action--outline {
+  border: 1px solid var(--tone-line);
+  color: var(--tone);
+  background: transparent;
+}
+
+@media (max-height: 700px) {
+  .seal-head {
+    padding: 18px 0 20px;
+  }
+
+  .seal-body {
+    padding-top: 18px;
+  }
+}
