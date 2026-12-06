@@ -1,8 +1,6 @@
-import QRCode from 'qrcode'
-import { ElMessage } from 'element-plus'
 import { createPoster } from '@/api/annual'
 import type { KioskAsset } from '@/types/annual'
-import { THEME_COLORS } from '@/utils/theme'
+import { buildGalleryUrl, buildQrImage } from '@/utils/gallery'
 import { describePosterError } from './kioskPosterText'
 
 interface KioskPosterDeps {
@@ -10,18 +8,18 @@ interface KioskPosterDeps {
   getOutfit: () => KioskAsset | null
   getBackground: () => KioskAsset | null
   getKioskUrl: () => string | undefined
+  getVisitorToken: () => string
   onGenerated: () => void
   onRetake: () => void
 }
 
 export function useKioskPoster(deps: KioskPosterDeps) {
   const posterUrl = ref('')
-  const posterQr = ref('')
-  const qrLink = ref('')
+  const galleryQr = ref('')
+  const galleryLink = ref('')
   const shotUrl = ref('')
   const shotFile = ref<File | null>(null)
   const generateError = ref('')
-  const shareOpen = ref(false)
 
   function saveShot(blob: Blob, filename: string): void {
     shotFile.value = new File([blob], filename, {
@@ -48,36 +46,24 @@ export function useKioskPoster(deps: KioskPosterDeps) {
         form,
         deps.getEventId(),
         outfit.id,
-        background.id
+        background.id,
+        deps.getVisitorToken() || undefined
       )
       posterUrl.value = result.posterUrl
-      await buildQr()
+      // 一体机匿名生成才返回认领凭证；手机端海报已直接绑定 openid，不需要二维码
+      if (result.claimToken) {
+        galleryLink.value = buildGalleryUrl(deps.getEventId(), 'all', {
+          kioskUrl: deps.getKioskUrl(),
+          posterId: result.posterId,
+          claim: result.claimToken
+        })
+        galleryQr.value = await buildQrImage(galleryLink.value, 520).catch(
+          () => ''
+        )
+      }
       deps.onGenerated()
     } catch (error) {
       generateError.value = describePosterError(error)
-    }
-  }
-
-  async function buildQr(): Promise<void> {
-    try {
-      // 后台下发的 kioskUrl 带局域网地址；用它的 origin 拼海报地址，避免大屏用 localhost 打开时二维码手机打不开
-      const origin = (() => {
-        try {
-          return new URL(deps.getKioskUrl() || window.location.href).origin
-        } catch {
-          return window.location.origin
-        }
-      })()
-      const absolute = new URL(posterUrl.value, origin).href
-      qrLink.value = absolute
-      posterQr.value = await QRCode.toDataURL(absolute, {
-        width: 520,
-        margin: 1,
-        color: { dark: THEME_COLORS.qrDark, light: THEME_COLORS.qrLight }
-      })
-    } catch {
-      posterQr.value = ''
-      qrLink.value = ''
     }
   }
 
@@ -91,10 +77,9 @@ export function useKioskPoster(deps: KioskPosterDeps) {
 
   function clearDraft(): void {
     posterUrl.value = ''
-    posterQr.value = ''
-    qrLink.value = ''
+    galleryQr.value = ''
+    galleryLink.value = ''
     generateError.value = ''
-    shareOpen.value = false
     shotFile.value = null
     if (shotUrl.value) {
       URL.revokeObjectURL(shotUrl.value)
@@ -107,39 +92,17 @@ export function useKioskPoster(deps: KioskPosterDeps) {
     deps.onRetake()
   }
 
-  function showShare(): void {
-    if (qrLink.value) {
-      shareOpen.value = true
-    }
-  }
-
-  async function copyLink(): Promise<void> {
-    if (!qrLink.value) {
-      return
-    }
-    try {
-      await navigator.clipboard.writeText(qrLink.value)
-      ElMessage.success('海报链接已复制')
-    } catch {
-      ElMessage.error('复制失败，请手动选中链接')
-    }
-  }
-
   return {
     posterUrl,
-    posterQr,
-    qrLink,
+    galleryQr,
+    galleryLink,
     shotUrl,
     shotFile,
     generateError,
-    shareOpen,
     saveShot,
     generatePoster,
-    buildQr,
     retryGenerate,
     retake,
-    clearDraft,
-    showShare,
-    copyLink
+    clearDraft
   }
 }

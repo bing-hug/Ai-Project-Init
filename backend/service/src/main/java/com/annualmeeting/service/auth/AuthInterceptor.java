@@ -31,6 +31,8 @@ public class AuthInterceptor implements HandlerInterceptor {
             "signin.scan",
             "poster.assetList",
             "poster.create",
+            "poster.gallery",
+            "poster.claim",
             "file.image"
     );
 

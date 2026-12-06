@@ -86,9 +86,12 @@ public class ApiRouter {
             case "event.create" -> eventService.create(call.body());
             case "event.update" -> eventService.update(call.body());
             case "event.bookingQr" -> bookingQr(call.text("eventId"));
+            case "event.photoQr" -> photoQr(call.text("eventId"));
 
-            case "wechat.oauthUrl" -> weChatService.oauthUrl(call.text("eventId"));
-            case "wechat.callback" -> weChatService.callback(call.text("eventId"), call.text("code"));
+            case "wechat.oauthUrl" -> weChatService.oauthUrl(call.text("eventId"),
+                    call.text("scene"), call.text("tab"), call.text("posterId"), call.text("claim"));
+            case "wechat.callback" -> weChatService.callback(call.text("eventId"), call.text("code"),
+                    call.text("scene"), call.text("tab"), call.text("posterId"), call.text("claim"));
 
             case "booking.current" -> {
                 String token = call.text("visitorToken");
@@ -117,7 +120,13 @@ public class ApiRouter {
                 yield Map.of("removed", true);
             }
             case "poster.create" -> posterService.create(call.text("eventId"), call.text("outfitId"),
-                    call.text("backgroundId"), file);
+                    call.text("backgroundId"), file,
+                    weChatService.optionalOpenid(call.text("visitorToken")));
+            case "poster.gallery" -> posterService.gallery(call.text("eventId"), call.text("scope"),
+                    call.intValue("page", 1), call.intValue("size", 20),
+                    weChatService.openidOrNull(call.text("visitorToken")));
+            case "poster.claim" -> posterService.claim(call.text("posterId"), call.text("claim"),
+                    weChatService.requireOpenid(call.text("visitorToken")));
             case "poster.groupCreate" -> posterService.groupCreate(call.text("eventId"));
             case "poster.list" -> posterService.list(call.text("eventId"), call.text("kind"));
             case "poster.delete" -> {
@@ -162,6 +171,18 @@ public class ApiRouter {
     private Object bookingQr(String eventId) {
         EventDoc event = eventService.mustFind(eventId);
         String content = eventService.publicUrl("/#/booking?eventId=" + event.id);
+        return qrPng(content, "booking-" + event.id + ".png", "预约二维码生成失败");
+    }
+
+    /** 后台下载的拍照二维码：手机扫码进入 mobile 模式的拍照页，自动走微信授权。 */
+    private Object photoQr(String eventId) {
+        EventDoc event = eventService.mustFind(eventId);
+        String content = eventService.publicUrl(
+                "/#/kiosk/photo?eventId=" + event.id + "&mode=mobile");
+        return qrPng(content, "photo-" + event.id + ".png", "拍照二维码生成失败");
+    }
+
+    private Object qrPng(String content, String filename, String errorMessage) {
         try {
             Map<EncodeHintType, Object> hints = new LinkedHashMap<>();
             hints.put(EncodeHintType.CHARACTER_SET, "UTF-8");
@@ -179,10 +200,10 @@ public class ApiRouter {
             return ResponseEntity.ok()
                     .contentType(MediaType.IMAGE_PNG)
                     .header(HttpHeaders.CONTENT_DISPOSITION,
-                            "inline; filename=\"booking-" + event.id + ".png\"")
+                            "inline; filename=\"" + filename + "\"")
                     .body(out.toByteArray());
         } catch (Exception ex) {
-            throw new IllegalStateException("预约二维码生成失败", ex);
+            throw new IllegalStateException(errorMessage, ex);
         }
     }
 

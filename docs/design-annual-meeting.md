@@ -91,6 +91,7 @@ POST /annual-meetings?cmd=poster&mode=create       （multipart，一次出成�
 | create | POST | 登录 | `{name,startAt,endAt,themeText,logoUrl?,bookingEnabled}` |
 | update | POST | 登录 | 同上；**已结束的场次拒绝改时间（400）** |
 | bookingQr | GET | 登录 | `?eventId=` 返回预约页二维码 PNG（内容为 `#/booking?eventId=xxx`） |
+| photoQr | GET | 登录 | `?eventId=` 返回拍照页二维码 PNG（内容为 `#/kiosk/photo?eventId=xxx&mode=mobile`，手机扫码走微信授权） |
 
 > 核销链接不需要接口：后台场次列表直接给出 `#/checkin?eventId=xxx` 供复制，页面自己拿 `eventId` 调 `event.detail`。
 
@@ -119,7 +120,9 @@ POST /annual-meetings?cmd=poster&mode=create       （multipart，一次出成�
 | assetList | GET | 免 | `?kind=OUTFIT|BACKGROUND&all=` 启用中的服装/背景；`all=1` 给后台含停用项 |
 | assetSave | POST | 登录 | 新增/编辑素材：multipart 图片 + query（`id/kind/name/prompt/enabled/sort`） |
 | assetDelete | POST | 登录 | `{id}` 删除素材记录与图片 |
-| create | POST | 免 | **一次请求出成品**：multipart（`eventId` + `outfitId` + `backgroundId` + `file`）→ `{posterId,posterUrl,outfitName,backgroundName}` |
+| create | POST | 免 | **一次请求出成品**：multipart（`eventId` + `outfitId` + `backgroundId` + `file`，手机端额外带 `visitorToken`）→ `{posterId,posterUrl,outfitName,backgroundName}`；手机端把 openid 写入 `openids`，一体机匿名创建并返回可重复使用的 `claimToken` |
+| gallery | GET | 免（个人要 token） | `?eventId=&scope=all\|mine&page=&size=&visitorToken=` → `{list,page,size,total,hasMore}`；`all` 公开，`mine` 必须带 visitorToken |
+| claim | POST | 免（必须 token） | `{posterId,claim,visitorToken}`：一体机海报加入当前微信的 `openids`；同一张海报可被多人认领，凭证有效期内可重复使用，同一人只记一次 |
 | groupCreate | POST | 登录 | `{eventId}` 用本场全部个人成品海报生成**一张心形大合照** → `{groupId,url,count}`，后台手动触发 |
 | list | GET | 登录 | `?eventId=&kind=POSTER|GROUP` 成品列表；每条附 `aiInput`（prompt / image / outfit / background / outfitImage / backgroundImage），供后台复制到外部生图工具 |
 | delete | POST | 登录 | 删成品或原图（含磁盘文件） |
@@ -243,11 +246,12 @@ POST /annual-meetings?cmd=poster&mode=create       （multipart，一次出成�
 | `event` | 场次 | `name,startAt,endAt,themeText,logoUrl,bookingEnabled,createdAt` | `{startAt:-1}` |
 | `booking` | 一条预约 = 一个微信在某场 | `eventId,openid,school,name,phone,unit,signed,signedAt,createdAt` | `{eventId:1,createdAt:-1}`；`{eventId:1,signed:1}`；`{eventId:1,openid:1}` unique |
 | `kiosk_asset` | 打卡服装/背景素材 | `kind(OUTFIT\|BACKGROUND),name,imagePath,prompt,enabled,sort,createdAt` | `{kind:1,enabled:1,sort:1}` |
-| `poster` | 原图 / 成品 / 大合照 | `eventId,kind(POSTER\|GROUP),publicId,photoPath,resultPath,outfitId,backgroundId,outfitName,backgroundName,createdAt` | `{eventId:1,kind:1,createdAt:-1}`；`{eventId:1,createdAt:-1}` |
+| `poster` | 原图 / 成品 / 大合照 | `eventId,kind(PHOTO\|POSTER\|GROUP),openids,claimTokenHash,claimExpiresAt,publicId,photoPath,resultPath,outfitId,backgroundId,outfitName,backgroundName,createdAt` | `{eventId:1,kind:1,createdAt:-1}`；`{eventId:1,openids:1,kind:1,createdAt:-1}` |
 | `admin_user` | 后台账号 | `username,passwordHash,role,createdAt,lastLoginAt` | `{username:1}` unique |
 | `settings` | 全局配置（单文档） | `aiConfig{provider,model,apiKey}` | 无 |
 
 - `booking` 的唯一键是 `{eventId,openid}`，同一微信同场次只有一条；手机号只做联系信息，不唯一。
+- `poster.openids` 记录拥有这张海报的微信；手机端创建时写入一个，一体机海报可被多人扫码认领（同一人重复扫码只记一次）。`claimTokenHash/claimExpiresAt` 是认领凭证，过期后不能再认领。
 - 没有 `checkin_token` 集合（核销只认链接里的 `eventId`）。
 - 没有 `poster_job` 集合（海报是同步一次请求）。
 - 旧库 `xuanke` 与旧海报模板集合不迁移；新库首次启动由 seeder 预置各 3 套服装/背景示意素材。

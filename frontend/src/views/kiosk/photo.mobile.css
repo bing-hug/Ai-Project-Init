@@ -1,0 +1,374 @@
+/*
+ * 移动端适配：宽度小于 1000px 时切成单列 + 底部操作条，允许纵向滚动。
+ * 一体机（>= 1000px）完全沿用原有 100vh 大屏布局；本文件只做覆盖，不改状态机。
+ */
+@media (max-width: 999px) {
+  .kiosk {
+    height: 100dvh;
+  }
+
+  .kiosk-header {
+    flex: 0 0 auto;
+    min-height: 56px;
+    padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
+    gap: 12px;
+  }
+
+  /* 手机上五步流程条放不下，当前步骤由右侧 header-note 提示 */
+  .steps {
+    display: none;
+  }
+
+  .brand {
+    flex: 1 1 auto;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .brand > div:last-child {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .brand-mark {
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    font-size: 11px;
+  }
+
+  .brand-kicker {
+    overflow: hidden;
+    font-size: 10px;
+    letter-spacing: 1.2px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .brand-name {
+    overflow: hidden;
+    margin-top: 1px;
+    font-size: 16px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .header-note {
+    flex: none;
+    font-size: 11px;
+    letter-spacing: 0;
+    white-space: nowrap;
+  }
+
+  .kiosk-main {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .stage {
+    height: auto;
+    min-height: 100%;
+    padding: 16px 16px calc(16px + env(safe-area-inset-bottom));
+  }
+
+  /* 拍照要铺满，不能被滚动和留白破坏 */
+  .capture-stage {
+    height: 100%;
+    min-height: 0;
+    padding: 0;
+    overflow: hidden;
+  }
+
+  .style-copy h1,
+  .capture-copy h1,
+  .gen-copy h1,
+  .poster-copy h1 {
+    margin-top: 12px;
+    font-size: 28px;
+    letter-spacing: -0.5px;
+  }
+
+  .lead {
+    margin-top: 12px;
+    font-size: 14px;
+    line-height: 1.7;
+  }
+
+  .primary-cta {
+    width: 100%;
+    min-width: 0;
+    margin-top: 20px;
+    padding: 15px 20px;
+    border-radius: 12px;
+  }
+
+  .primary-cta.compact {
+    width: auto;
+  }
+
+  .kiosk-state {
+    padding: 32px 16px calc(32px + env(safe-area-inset-bottom));
+  }
+
+  .ended-qr {
+    width: 176px;
+    margin-top: 22px;
+    padding: 10px;
+  }
+
+  .ended-qr .qr-hint {
+    font-size: 11px;
+  }
+
+  /* 服装 / 背景：固定两列，图窗 3:4，整页可滚 */
+  .style-layout {
+    justify-content: flex-start;
+    gap: 14px;
+    width: 100%;
+    height: auto;
+  }
+
+  .asset-kicker {
+    letter-spacing: 1.8px;
+  }
+
+  .asset-title {
+    margin-top: 8px;
+    font-size: 28px;
+    letter-spacing: 0.2px;
+  }
+
+  .asset-hint {
+    margin-top: 6px;
+    font-size: 12px;
+    line-height: 1.6;
+  }
+
+  .style-grid {
+    flex: none;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: none;
+    gap: 12px;
+  }
+
+  .style-card {
+    border-radius: 14px;
+  }
+
+  .style-image {
+    flex: none;
+    aspect-ratio: 3 / 4;
+  }
+
+  .style-image img {
+    object-fit: cover;
+    object-position: center 30%;
+  }
+
+  .style-meta {
+    padding: 10px 12px 12px;
+  }
+
+  .style-name {
+    font-size: 14px;
+    letter-spacing: 0.2px;
+  }
+
+  .asset-check {
+    padding: 1px 6px;
+    font-size: 10px;
+  }
+
+  .empty-templates {
+    min-height: 180px;
+    border-radius: 14px;
+  }
+
+  .pager-button {
+    width: 44px;
+    height: 44px;
+    font-size: 22px;
+  }
+
+  .pager-label {
+    font-size: 11px;
+    letter-spacing: 1px;
+  }
+
+  /* 拍照：操作按钮从右侧竖排改成底部横排，拇指可及 */
+  .capture-actions {
+    top: auto;
+    right: 12px;
+    bottom: calc(14px + env(safe-area-inset-bottom));
+    left: 12px;
+    flex-direction: row;
+    gap: 8px;
+    width: auto;
+    transform: none;
+  }
+
+  .capture-action {
+    flex: 1;
+    width: auto;
+    min-height: 54px;
+    border-radius: 14px;
+    font-size: 16px;
+    letter-spacing: 1px;
+  }
+
+  .capture-action.shot {
+    flex: 1.2;
+  }
+
+  .capture-selection {
+    top: 12px;
+    flex-wrap: wrap;
+    justify-content: center;
+    max-width: calc(100% - 32px);
+    padding: 8px 12px;
+    font-size: 11px;
+    line-height: 1.4;
+    white-space: normal;
+  }
+
+  .camera-corner {
+    width: 26px;
+    height: 26px;
+  }
+
+  .camera-corner.tl,
+  .camera-corner.tr {
+    top: 12px;
+  }
+
+  .camera-corner.bl,
+  .camera-corner.br {
+    display: none;
+  }
+
+  .countdown-number {
+    font-size: clamp(96px, 28vw, 150px);
+    letter-spacing: -4px;
+  }
+
+  .countdown-text {
+    margin-top: 12px;
+    font-size: 12px;
+  }
+
+  .countdown-cancel {
+    min-height: 36px;
+    margin-top: 18px;
+  }
+
+  .camera-error {
+    padding: 20px;
+  }
+
+  .camera-error-text {
+    font-size: 14px;
+  }
+
+  .camera-error-actions {
+    flex-direction: column;
+    width: 100%;
+    max-width: 220px;
+  }
+
+  .ghost-small {
+    min-height: 44px;
+  }
+
+  /* 生成中：照片在上、文案在下 */
+  .generating-layout {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    width: 100%;
+    text-align: center;
+  }
+
+  .gen-photo {
+    width: min(62vw, 260px);
+    height: auto;
+    margin: 0 auto;
+    border-radius: 18px;
+  }
+
+  .gen-copy .loader {
+    justify-content: center;
+    margin-top: 18px;
+  }
+
+  .gen-copy .progress-track {
+    margin: 18px auto 0;
+  }
+
+  .gen-copy .error-actions {
+    justify-content: center;
+  }
+
+  .gen-copy .error-actions .primary-cta,
+  .gen-copy .error-actions .ghost-button {
+    width: 100%;
+  }
+
+  /* 海报：预览上、说明与操作下，整页可滚 */
+  .poster-layout {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    width: 100%;
+    text-align: center;
+  }
+
+  .poster-frame {
+    width: min(62vw, 260px);
+    height: auto;
+    margin: 0 auto;
+    border-radius: 14px;
+  }
+
+  .poster-frame.is-landscape {
+    width: 100%;
+    max-width: 460px;
+  }
+
+  .qr-card {
+    width: min(42vw, 150px);
+    margin: 16px auto 0;
+    padding: 10px;
+  }
+
+  .qr-hint {
+    font-size: 11px;
+    letter-spacing: 0.5px;
+  }
+
+  .poster-actions {
+    gap: 8px;
+    margin-top: 18px;
+  }
+
+  .action-secondary,
+  .action-primary {
+    min-height: 44px;
+    padding: 10px 8px;
+    font-size: 14px;
+  }
+
+  .selected-style {
+    margin-top: 14px;
+    font-size: 11px;
+  }
+
+  /* 手机上直接长按海报保存，比扫自己屏幕更实际 */
+  .mobile-tip {
+    display: block;
+    margin: 10px 0 0;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.6;
+  }
+}

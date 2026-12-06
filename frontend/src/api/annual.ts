@@ -10,6 +10,7 @@ import type {
   CurrentAdmin,
   EventItem,
   EventPayload,
+  GalleryPage,
   GroupResult,
   KioskAsset,
   KioskAssetKind,
@@ -72,8 +73,19 @@ export function updateEvent(payload: EventPayload): Promise<EventItem> {
   return http.POST<EventItem>('', payload, { params: query('event', 'update') })
 }
 
-export function fetchWechatOauthUrl(eventId: string): Promise<{ url: string }> {
-  return http.GET<{ url: string }>('', query('wechat', 'oauthUrl', { eventId }))
+export function fetchWechatOauthUrl(
+  eventId: string,
+  scene: 'booking' | 'photo' | 'gallery' = 'booking',
+  extra: { tab?: string; posterId?: string; claim?: string } = {}
+): Promise<{ url: string }> {
+  return http.GET<{ url: string }>(
+    '',
+    query('wechat', 'oauthUrl', {
+      eventId,
+      scene,
+      ...extra
+    })
+  )
 }
 
 export function fetchCurrentBooking(
@@ -149,21 +161,43 @@ export function saveAsset(
 }
 
 export function deleteAsset(id: string): Promise<void> {
-  return http.POST<void>(
-    '',
-    { id },
-    { params: query('poster', 'assetDelete') }
-  )
+  return http.POST<void>('', { id }, { params: query('poster', 'assetDelete') })
 }
 
 export function createPoster(
   form: FormData,
   eventId: string,
   outfitId: string,
-  backgroundId: string
+  backgroundId: string,
+  visitorToken?: string
 ): Promise<PosterResult> {
   return http.POST<PosterResult>('', form, {
-    params: query('poster', 'create', { eventId, outfitId, backgroundId })
+    params: query('poster', 'create', {
+      eventId,
+      outfitId,
+      backgroundId,
+      ...(visitorToken ? { visitorToken } : {})
+    })
+  })
+}
+
+export function fetchGallery(params: {
+  eventId: string
+  scope: 'mine' | 'all'
+  page: number
+  size: number
+  visitorToken?: string
+}): Promise<GalleryPage> {
+  return http.GET<GalleryPage>('', query('poster', 'gallery', { ...params }))
+}
+
+export function claimPoster(params: {
+  posterId: string
+  claim: string
+  visitorToken: string
+}): Promise<{ claimed: boolean }> {
+  return http.POST<{ claimed: boolean }>('', params, {
+    params: query('poster', 'claim')
   })
 }
 
@@ -316,6 +350,16 @@ export function downloadBookingQr(
   return downloadBinary(
     query('event', 'bookingQr', { eventId }),
     '预约二维码-' + eventName + '.png'
+  )
+}
+
+export function downloadPhotoQr(
+  eventId: string,
+  eventName: string
+): Promise<void> {
+  return downloadBinary(
+    query('event', 'photoQr', { eventId }),
+    '拍照二维码-' + eventName + '.png'
   )
 }
 

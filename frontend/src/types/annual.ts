@@ -162,6 +162,28 @@ export interface PosterResult {
   photoUrl: string
   outfitName: string
   backgroundName: string
+  /** 一体机匿名生成时返回，用于扫码后认领到微信 */
+  claimToken?: string
+}
+
+export interface GalleryItem {
+  id: string
+  url: string
+  photoUrl: string | null
+  outfitName: string | null
+  backgroundName: string | null
+  createdAt: string
+  mine: boolean
+}
+
+export interface GalleryPage {
+  eventId: string
+  eventName: string
+  page: number
+  size: number
+  total: number
+  hasMore: boolean
+  list: GalleryItem[]
 }
 
 export interface GroupResult {

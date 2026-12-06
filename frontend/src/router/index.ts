@@ -17,6 +17,11 @@ export const staticRoutes = [
     component: () => import('@/views/booking/qr.vue')
   },
   {
+    path: '/gallery',
+    name: 'GalleryPage',
+    component: () => import('@/views/gallery/index.vue')
+  },
+  {
     path: '/checkin',
     name: 'CheckinPage',
     component: () => import('@/views/checkin/index.vue')

@@ -3,10 +3,10 @@ import '../photo.poster.css'
 
 const props = defineProps<{
   posterUrl: string
-  posterQr: string
-  qrLink: string
+  galleryQr: string
   outfitName: string
   backgroundName: string
+  mobile: boolean
 }>()
 
 const posterLandscape = ref(false)
@@ -26,7 +26,7 @@ function onPosterLoad(event: Event): void {
 const emit = defineEmits<{
   (event: 'retake'): void
   (event: 'reselect'): void
-  (event: 'share'): void
+  (event: 'gallery'): void
 }>()
 </script>
 
@@ -44,15 +44,24 @@ const emit = defineEmits<{
 
       <div class="poster-copy">
         <h1>你的海报<br /><em>做好了</em></h1>
-        <p class="lead">用手机扫一扫二维码，查看并保存高清海报。</p>
+        <p class="lead">
+          {{
+            mobile
+              ? '长按海报保存到相册，也可以进入海报列表查看。'
+              : '扫码进入海报列表，查看并保存高清海报。'
+          }}
+        </p>
 
-        <div class="qr-card">
-          <img v-if="posterQr" :src="posterQr" alt="海报二维码" />
-          <div v-else class="qr-loading">二维码生成中</div>
-        </div>
-        <div class="qr-hint">手机扫码 · 长按图片保存</div>
+        <template v-if="!mobile">
+          <div class="qr-card">
+            <img v-if="galleryQr" :src="galleryQr" alt="海报列表二维码" />
+            <div v-else class="qr-loading">二维码生成中</div>
+          </div>
+          <div class="qr-hint">扫码进入海报列表</div>
+        </template>
+        <p v-else class="mobile-tip">长按上方海报可直接保存到相册</p>
 
-        <div class="poster-actions">
+        <div class="poster-actions" :class="{ 'two-actions': !mobile }">
           <button
             type="button"
             class="action-secondary"
@@ -68,12 +77,12 @@ const emit = defineEmits<{
             重选造型
           </button>
           <button
+            v-if="mobile"
             type="button"
             class="action-primary"
-            :disabled="!qrLink"
-            @click="emit('share')"
+            @click="emit('gallery')"
           >
-            分享
+            查看我的海报
           </button>
         </div>
 

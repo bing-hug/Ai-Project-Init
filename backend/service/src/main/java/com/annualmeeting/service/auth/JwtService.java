@@ -53,7 +53,9 @@ public class JwtService {
 
     public String parseVisitor(String token) {
         try {
-            Claims claims = Jwts.parser().verifyWith(key).build()
+            Claims claims = Jwts.parser().verifyWith(key)
+                    .clock(() -> Date.from(clock.instant()))
+                    .build()
                     .parseSignedClaims(token).getPayload();
             if (!"visitor".equals(claims.get("typ", String.class)) || claims.getSubject().isBlank()) {
                 throw BizException.unauthorized("微信身份已失效，请重新授权");
@@ -72,7 +74,9 @@ public class JwtService {
 
     public AuthUser parse(String token) {
         try {
-            Claims claims = Jwts.parser().verifyWith(key).build()
+            Claims claims = Jwts.parser().verifyWith(key)
+                    .clock(() -> Date.from(clock.instant()))
+                    .build()
                     .parseSignedClaims(token).getPayload();
             String role = claims.get("role", String.class);
             String sessionId = claims.get("sid", String.class);

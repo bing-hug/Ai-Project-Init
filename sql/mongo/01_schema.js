@@ -33,6 +33,7 @@ const INDEXES = [
     // AdminUserDoc 的 @Indexed 没有显式 name，Mongo 默认名即 username_1
     { collection: 'admin_user', name: 'username_1', keys: { username: 1 }, unique: true },
     { collection: 'poster', name: 'event_kind_created', keys: { eventId: 1, kind: 1, createdAt: -1 } },
+    { collection: 'poster', name: 'event_openids_kind_created', keys: { eventId: 1, openids: 1, kind: 1, createdAt: -1 } },
     { collection: 'kiosk_asset', name: 'kind_enabled_sort', keys: { kind: 1, enabled: 1, sort: 1 } }
 ];
 

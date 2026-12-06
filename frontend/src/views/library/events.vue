@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ElMessage } from 'element-plus'
-import { downloadBookingQr, fetchEvents } from '@/api/annual'
+import { downloadBookingQr, downloadPhotoQr, fetchEvents } from '@/api/annual'
 import type { EventItem } from '@/types/annual'
 import { copyText } from '@/utils/clipboard'
 import { formatTimeRange } from '@/utils/datetime'
@@ -49,14 +49,11 @@ function openEdit(row: EventItem): void {
   dialogOpen.value = true
 }
 
-function openLink(row: EventItem, kind: 'checkin' | 'kiosk'): void {
+function openLink(row: EventItem): void {
   linkDialog.open = true
-  linkDialog.title = kind === 'checkin' ? '核销链接' : '打卡链接'
-  linkDialog.desc =
-    kind === 'checkin'
-      ? '工作人员在手机上打开，扫码核销来宾的二维码'
-      : '放在大屏或打卡机上打开，来宾先选风格、再拍照生成海报'
-  linkDialog.url = kind === 'checkin' ? row.checkinUrl : row.kioskUrl
+  linkDialog.title = '核销链接'
+  linkDialog.desc = '工作人员在手机上打开，扫码核销来宾的二维码'
+  linkDialog.url = row.checkinUrl
 }
 
 async function copyLink(): Promise<void> {
@@ -77,6 +74,15 @@ async function downloadQr(row: EventItem): Promise<void> {
   }
 }
 
+async function downloadPhotoQrCode(row: EventItem): Promise<void> {
+  try {
+    await downloadPhotoQr(row.id, row.name)
+    ElMessage.success('拍照二维码已下载')
+  } catch {
+    ElMessage.error('下载失败')
+  }
+}
+
 onMounted(load)
 </script>
 
@@ -89,7 +95,7 @@ onMounted(load)
           场次管理
         </div>
         <div class="mt-4 font-14 leading-22 text-muted">
-          建场次、下预约码、分发核销与打卡入口
+          建场次、下预约码、分发核销与拍照入口
         </div>
       </div>
       <el-button type="primary" @click="openCreate">新建场次</el-button>
@@ -141,12 +147,10 @@ onMounted(load)
             <div class="flex items-center justify-end gap-4 whitespace-nowrap">
               <el-button text @click="openEdit(row)">编辑</el-button>
               <el-button text @click="downloadQr(row)">预约二维码</el-button>
-              <el-button text @click="openLink(row, 'checkin')"
-                >核销链接</el-button
+              <el-button text @click="downloadPhotoQrCode(row)"
+                >拍照二维码</el-button
               >
-              <el-button text @click="openLink(row, 'kiosk')"
-                >打卡链接</el-button
-              >
+              <el-button text @click="openLink(row)">核销链接</el-button>
             </div>
           </template>
         </el-table-column>

@@ -118,6 +118,38 @@
   line-height: 1.7;
 }
 
+/* 活动结束：手机显示进入列表按钮，一体机显示列表二维码 */
+.ended-actions {
+  display: flex;
+  justify-content: center;
+  margin-top: 26px;
+}
+
+.ended-qr {
+  width: 200px;
+  margin-top: 26px;
+  padding: 14px;
+  border-radius: 16px;
+  background: #fff;
+}
+
+.ended-qr img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+}
+
+.ended-qr .qr-loading {
+  color: rgba(36, 16, 18, 0.6);
+}
+
+.ended-qr .qr-hint {
+  margin-top: 10px;
+  color: rgba(36, 16, 18, 0.6);
+  font-size: 12px;
+  text-align: center;
+}
+
 .hidden-file {
   display: none;
 }

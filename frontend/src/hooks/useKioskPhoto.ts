@@ -1,5 +1,6 @@
-import { fetchAssets, fetchEvent } from '@/api/annual'
+import { fetchAssets, fetchEvent, fetchWechatOauthUrl } from '@/api/annual'
 import type { EventItem, KioskAsset } from '@/types/annual'
+import { buildGalleryUrl, buildQrImage } from '@/utils/gallery'
 import { describePosterError } from './kioskPosterText'
 import { useKioskCamera } from './useKioskCamera'
 import { useKioskPoster } from './useKioskPoster'
@@ -10,7 +11,11 @@ const PAGE_SIZE = 4
 
 export function useKioskPhoto() {
   const route = useRoute()
+  const router = useRouter()
   const eventId = String(route.query.eventId || '')
+  const mode = String(route.query.mode || '')
+  const isMobile = computed(() => mode === 'mobile')
+  const visitorToken = ref(String(route.query.visitorToken || ''))
 
   const event = ref<EventItem | null>(null)
   const outfits = ref<KioskAsset[]>([])
@@ -20,7 +25,9 @@ export function useKioskPhoto() {
   const page = ref(0)
   const stage = ref<Stage>('outfit')
   const loading = ref(true)
+  const redirecting = ref(false)
   const loadError = ref('')
+  const endedQr = ref('')
 
   const fileRef = ref<HTMLInputElement>()
 
@@ -32,6 +39,7 @@ export function useKioskPhoto() {
     getOutfit: () => selectedOutfit.value,
     getBackground: () => selectedBackground.value,
     getKioskUrl: () => event.value?.kioskUrl,
+    getVisitorToken: () => visitorToken.value,
     onGenerated: () => {
       stage.value = 'poster'
     },
@@ -44,12 +52,14 @@ export function useKioskPhoto() {
 
   const ended = computed(() => event.value?.status === 'ENDED')
   const selectedOutfit = computed(
-    () => outfits.value.find((item) => item.id === selectedOutfitId.value) || null
+    () =>
+      outfits.value.find((item) => item.id === selectedOutfitId.value) || null
   )
   const selectedBackground = computed(
     () =>
-      backgrounds.value.find((item) => item.id === selectedBackgroundId.value) ||
-      null
+      backgrounds.value.find(
+        (item) => item.id === selectedBackgroundId.value
+      ) || null
   )
   const activeAssets = computed(() =>
     stage.value === 'background' ? backgrounds.value : outfits.value
@@ -79,7 +89,7 @@ export function useKioskPhoto() {
     if (stage.value === 'background') return '第二步 · 选背景'
     if (stage.value === 'capture') return '第三步 · 拍照'
     if (stage.value === 'generating') return 'AI 正在生成'
-    return '扫码保存海报'
+    return isMobile.value ? '保存你的海报' : '扫码进入海报列表'
   })
 
   const setFileRef = (el: unknown): void => {
@@ -91,22 +101,47 @@ export function useKioskPhoto() {
     loadError.value = ''
     if (!eventId) {
       loading.value = false
-      loadError.value = '打卡链接缺少场次参数，请从后台重新复制打卡链接'
+      loadError.value = '拍照链接缺少场次参数，请从后台重新下载拍照二维码'
       return
     }
+    let detail: EventItem
     try {
-      const [detail, outfitList, backgroundList] = await Promise.all([
+      const [eventDetail, outfitList, backgroundList] = await Promise.all([
         fetchEvent(eventId),
         fetchAssets('OUTFIT'),
         fetchAssets('BACKGROUND')
       ])
-      event.value = detail
+      detail = eventDetail
+      event.value = eventDetail
       outfits.value = outfitList
       backgrounds.value = backgroundList
     } catch {
-      loadError.value = '场次不存在或已经下线'
-    } finally {
       loading.value = false
+      loadError.value = '场次不存在或已经下线'
+      return
+    }
+    loading.value = false
+
+    if (detail.status === 'ENDED') {
+      // 一体机没有 openid，结束后只展示列表二维码，让手机扫码进入
+      if (!isMobile.value) {
+        endedQr.value = await buildQrImage(
+          buildGalleryUrl(eventId, 'all', { kioskUrl: detail.kioskUrl }),
+          360
+        ).catch(() => '')
+      }
+      return
+    }
+
+    if (isMobile.value && !visitorToken.value) {
+      redirecting.value = true
+      try {
+        const result = await fetchWechatOauthUrl(eventId, 'photo')
+        window.location.replace(result.url)
+      } catch {
+        redirecting.value = false
+        loadError.value = '微信授权未完成，请重新打开拍照二维码'
+      }
     }
   }
 
@@ -178,6 +213,14 @@ export function useKioskPhoto() {
     void handleShot(file, file.name)
   }
 
+  function openGallery(tab: 'mine' | 'all' = 'mine'): void {
+    const query: Record<string, string> = { eventId, tab }
+    if (visitorToken.value) {
+      query.visitorToken = visitorToken.value
+    }
+    void router.push({ path: '/gallery', query })
+  }
+
   onMounted(load)
   onBeforeUnmount(() => {
     camera.dispose()
@@ -195,17 +238,19 @@ export function useKioskPhoto() {
     page,
     stage,
     loading,
+    redirecting,
     loadError,
+    endedQr,
+    isMobile,
     videoRef,
     fileRef,
     posterUrl: poster.posterUrl,
-    posterQr: poster.posterQr,
-    qrLink: poster.qrLink,
+    galleryQr: poster.galleryQr,
+    galleryLink: poster.galleryLink,
     shotUrl: poster.shotUrl,
     shotFile: poster.shotFile,
     cameraError,
     generateError: poster.generateError,
-    shareOpen: poster.shareOpen,
     countdown,
     countdownActive,
     ended,
@@ -235,10 +280,8 @@ export function useKioskPhoto() {
     onFileChange,
     friendlyError: describePosterError,
     generatePoster: poster.generatePoster,
-    buildQr: poster.buildQr,
     retryGenerate: poster.retryGenerate,
     retake: poster.retake,
-    showShare: poster.showShare,
-    copyLink: poster.copyLink
+    openGallery
   }
 }

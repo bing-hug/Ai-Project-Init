@@ -8,12 +8,29 @@ import com.annualmeeting.service.kiosk.KioskAssetDoc;
 import com.annualmeeting.service.kiosk.KioskAssetService;
 import com.annualmeeting.service.settings.SettingsDoc;
 import com.annualmeeting.service.settings.SettingsService;
+import com.mongodb.client.result.UpdateResult;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.security.SecureRandom;
 import java.time.Clock;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.ArrayList;
+import java.util.Base64;
+import java.util.HexFormat;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.mongodb.core.MongoTemplate;
+import org.springframework.data.mongodb.core.query.Criteria;
+import org.springframework.data.mongodb.core.query.Query;
+import org.springframework.data.mongodb.core.query.Update;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -25,6 +42,7 @@ import org.springframework.web.multipart.MultipartFile;
 public class PosterService {
 
     private final PosterRepo repo;
+    private final MongoTemplate mongo;
     private final EventService eventService;
     private final FileStore fileStore;
     private final ImageComposer composer;
@@ -37,10 +55,17 @@ public class PosterService {
     /** 后台审计预览用；真实请求体里是完整 base64，不落库也不在界面展开。 */
     private static final String BASE64_PREVIEW = "data:image/jpeg;base64,<已内嵌>";
 
-    public PosterService(PosterRepo repo, EventService eventService, FileStore fileStore,
-            ImageComposer composer, MockAiImageClient mockClient, HttpAiImageClient httpClient,
-            KioskAssetService assets, SettingsService settings, Clock clock) {
+    /** 一体机海报的认领凭证有效期；过期后仍可在「全部」里查看。 */
+    private static final Duration CLAIM_TTL = Duration.ofHours(2);
+
+    private static final SecureRandom CLAIM_RANDOM = new SecureRandom();
+
+    public PosterService(PosterRepo repo, MongoTemplate mongo, EventService eventService,
+            FileStore fileStore, ImageComposer composer, MockAiImageClient mockClient,
+            HttpAiImageClient httpClient, KioskAssetService assets, SettingsService settings,
+            Clock clock) {
         this.repo = repo;
+        this.mongo = mongo;
         this.eventService = eventService;
         this.fileStore = fileStore;
         this.composer = composer;
@@ -52,10 +77,10 @@ public class PosterService {
     }
 
     public Map<String, Object> create(String eventId, String outfitId, String backgroundId,
-            MultipartFile file) {
+            MultipartFile file, String openid) {
         EventDoc event = eventService.mustFind(eventId);
         if (EventService.STATUS_ENDED.equals(eventService.statusOf(event))) {
-            throw BizException.badRequest("活动已结束，打卡已关闭");
+            throw BizException.badRequest("活动已结束，拍照已关闭");
         }
         KioskAssetDoc outfit = assets.require(outfitId, KioskAssetDoc.KIND_OUTFIT, "服装");
         KioskAssetDoc background = assets.require(backgroundId, KioskAssetDoc.KIND_BACKGROUND, "背景");
@@ -75,6 +100,9 @@ public class PosterService {
         String ext = FileStore.extensionOf(file.getOriginalFilename(), "jpg");
         String photoId = fileStore.save("photo", source, ext);
 
+        Instant now = clock.instant();
+        String claimToken = null;
+
         // 先落原图记录：即使 AI 失败，后台“原图”里也能看到这张照片
         PosterDoc doc = new PosterDoc();
         doc.eventId = eventId;
@@ -82,13 +110,20 @@ public class PosterService {
         doc.publicId = photoId;
         doc.photoPath = photoId;
         doc.resultPath = photoId;
+        doc.openids = initialOpenids(openid);
         doc.outfitId = outfit.id;
         doc.backgroundId = background.id;
         doc.outfitName = outfit.name;
         doc.backgroundName = background.name;
         doc.fullBleed = true;
         doc.aiPrompt = prompt;
-        doc.createdAt = clock.instant();
+        doc.createdAt = now;
+        if (doc.openids.isEmpty()) {
+            // 一体机匿名生成：签发认领凭证，扫码进列表后可绑定到微信（可多人认领）
+            claimToken = newClaimToken();
+            doc.claimTokenHash = sha256Hex(claimToken);
+            doc.claimExpiresAt = now.plus(CLAIM_TTL);
+        }
         repo.save(doc);
 
         byte[] styled = stylizeWithRetry(source, List.of(outfitBytes, backgroundBytes), prompt);
@@ -107,6 +142,9 @@ public class PosterService {
         data.put("photoUrl", KioskAssetService.IMAGE_URL_PREFIX + photoId);
         data.put("outfitName", outfit.name);
         data.put("backgroundName", background.name);
+        if (claimToken != null) {
+            data.put("claimToken", claimToken);
+        }
         return data;
     }
 
@@ -237,6 +275,97 @@ public class PosterService {
         return rows;
     }
 
+    /**
+     * 手机端海报列表：all=本场全部成品海报（公开），mine=当前微信的成品海报。
+     * 只返回 KIND_POSTER，原图与失败记录不进列表。
+     */
+    public Map<String, Object> gallery(String eventId, String scope, int page, int size,
+            String openid) {
+        EventDoc event = eventService.mustFind(eventId);
+        boolean mine = "mine".equalsIgnoreCase(scope);
+        if (mine && isBlank(openid)) {
+            throw BizException.unauthorized("请先完成微信授权");
+        }
+        int safePage = Math.max(page, 1);
+        int safeSize = Math.min(Math.max(size, 1), 30);
+        Pageable pageable = PageRequest.of(safePage - 1, safeSize,
+                Sort.by(Sort.Direction.DESC, "createdAt"));
+        Page<PosterDoc> result = mine
+                ? repo.findByEventIdAndOpenidsContainingAndKind(eventId, openid,
+                        PosterDoc.KIND_POSTER, pageable)
+                : repo.findByEventIdAndKind(eventId, PosterDoc.KIND_POSTER, pageable);
+
+        List<Map<String, Object>> rows = new ArrayList<>();
+        for (PosterDoc doc : result.getContent()) {
+            boolean self = owns(doc, openid);
+            Map<String, Object> row = new LinkedHashMap<>();
+            row.put("id", doc.id);
+            row.put("url", KioskAssetService.IMAGE_URL_PREFIX + doc.publicId);
+            // 「全部」不暴露别人的原图；只有自己的海报才带回 photoUrl
+            row.put("photoUrl", (mine || self) && doc.photoPath != null
+                    ? KioskAssetService.IMAGE_URL_PREFIX + doc.photoPath
+                    : null);
+            row.put("outfitName", doc.outfitName);
+            row.put("backgroundName", doc.backgroundName);
+            row.put("createdAt", doc.createdAt == null ? null : doc.createdAt.toString());
+            row.put("mine", self);
+            rows.add(row);
+        }
+
+        Map<String, Object> data = new LinkedHashMap<>();
+        data.put("eventId", event.id);
+        data.put("eventName", event.name);
+        data.put("page", safePage);
+        data.put("size", safeSize);
+        data.put("total", result.getTotalElements());
+        data.put("hasMore", result.hasNext());
+        data.put("list", rows);
+        return data;
+    }
+
+    /**
+     * 认领一体机海报：同一张海报可以被多人认领，每个人都会出现在自己的「个人」列表。
+     * 凭证在有效期内可重复使用；$addToSet 保证同一个人重复扫码只记一次。
+     */
+    public Map<String, Object> claim(String posterId, String claimToken, String openid) {
+        if (isBlank(openid)) {
+            throw BizException.unauthorized("请先完成微信授权");
+        }
+        if (isBlank(claimToken)) {
+            throw BizException.badRequest("认领凭证无效");
+        }
+        PosterDoc doc = repo.findById(posterId)
+                .orElseThrow(() -> BizException.notFound("海报不存在"));
+        if (!PosterDoc.KIND_POSTER.equals(doc.kind)) {
+            throw BizException.badRequest("海报还没生成完成");
+        }
+        if (owns(doc, openid)) {
+            return Map.of("claimed", true);
+        }
+        if (doc.claimTokenHash == null || doc.claimExpiresAt == null
+                || doc.claimExpiresAt.isBefore(clock.instant())) {
+            throw BizException.badRequest("认领凭证已过期，可在全部海报中查看");
+        }
+        if (!doc.claimTokenHash.equals(sha256Hex(claimToken))) {
+            throw BizException.badRequest("认领凭证无效");
+        }
+
+        Query query = Query.query(Criteria.where("_id").is(posterId)
+                .and("claimTokenHash").is(doc.claimTokenHash)
+                .and("claimExpiresAt").gt(clock.instant()));
+        Update update = new Update().addToSet("openids", openid);
+        UpdateResult result = mongo.updateFirst(query, update, PosterDoc.class);
+        if (result.getModifiedCount() > 0) {
+            return Map.of("claimed", true);
+        }
+
+        PosterDoc latest = repo.findById(posterId).orElse(null);
+        if (latest != null && owns(latest, openid)) {
+            return Map.of("claimed", true);
+        }
+        throw BizException.badRequest("认领失败，凭证已过期");
+    }
+
     public void delete(String posterId) {
         PosterDoc doc = repo.findById(posterId).orElseThrow(() -> BizException.notFound("记录不存在"));
         fileStore.delete(doc.resultPath);
@@ -274,6 +403,39 @@ public class PosterService {
                 throw first;
             }
             return client.stylize(source, references, prompt);
+        }
+    }
+
+    private static boolean isBlank(String value) {
+        return value == null || value.isBlank();
+    }
+
+    private static boolean owns(PosterDoc doc, String openid) {
+        return !isBlank(openid) && doc.openids != null && doc.openids.contains(openid);
+    }
+
+    private static List<String> initialOpenids(String openid) {
+        String value = normalizeOpenid(openid);
+        return value == null ? new ArrayList<>() : new ArrayList<>(List.of(value));
+    }
+
+    private static String normalizeOpenid(String openid) {
+        return isBlank(openid) ? null : openid.trim();
+    }
+
+    private static String newClaimToken() {
+        byte[] bytes = new byte[24];
+        CLAIM_RANDOM.nextBytes(bytes);
+        return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
+    }
+
+    private static String sha256Hex(String value) {
+        try {
+            byte[] digest = MessageDigest.getInstance("SHA-256")
+                    .digest(value.getBytes(StandardCharsets.UTF_8));
+            return HexFormat.of().formatHex(digest);
+        } catch (NoSuchAlgorithmException ex) {
+            throw new IllegalStateException("SHA-256 不可用", ex);
         }
     }
 }

@@ -37,7 +37,7 @@ MongoDB 没有 `CREATE DATABASE`，脚本通过 `createCollection` 建库；集�
 | `event` | 场次 | 无 |
 | `booking` | 预约记录 | `event_created`、`event_signed`、`event_openid_unique`（唯一） |
 | `admin_user` | 后台账号 | `username_1`（唯一，Mongo 默认命名） |
-| `poster` | 原图 / 个人成品 / 大合照 | `event_kind_created` |
+| `poster` | 原图 / 个人成品 / 大合照 | `event_kind_created`、`event_openids_kind_created`（个人海报） |
 | `settings` | 全局配置（单文档 `_id=global`） | 无 |
 | `kiosk_asset` | 打卡服装 / 背景素材 | `kind_enabled_sort` |
 
