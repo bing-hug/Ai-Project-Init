@@ -15,5 +15,17 @@ services:
       retries: 20
       start_period: 10s
 
+  # 一次性建库建表：库/表已存在时脚本内直接跳过（见 sql/README.md）
+  mongo-init:
+    image: mongo:7
+    container_name: annual-meeting-mongo-init
+    depends_on:
+      mongo:
+        condition: service_healthy
+    volumes:
+      - ./sql/mongo:/scripts:ro
+    entrypoint: ["/bin/sh", "/scripts/init.sh"]
+    restart: "no"
+
 volumes:
   annual-meeting-mongo-data:

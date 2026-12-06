@@ -169,7 +169,7 @@ backend/
 - 新增配置项一律给默认值：`${XXX:默认}`，不要写死只能本机跑的值。
 - 不要把密码、密钥写进 `application.yml`；走环境变量。
 - `APP_STORAGE_ROOT` 是图片存储根。相对路径固定解析到 service 模块，即 `backend/service/data/uploads`，保证 IDE、`mvn spring-boot:run` 和 jar 启动写同一目录；容器内无仓库标记时按工作目录（默认 `/app/data/uploads`）。
-- Mongo 集合由 Spring Data 实体上的 `@Document` / `@CompoundIndex` 定义，索引在应用启动时创建；不要再引入 SQL 建表脚本。
+- Mongo 集合与索引以 Spring Data 实体上的 `@Document` / `@CompoundIndex` 为准；`sql/mongo/*.js` 是 docker 启动时使用的幂等建库建表脚本（集合名、索引名必须与注解一致），不是 SQL DDL，改动集合或索引时两处同步。
 
 ---
 

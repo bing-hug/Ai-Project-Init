@@ -11,8 +11,9 @@ backend/                 Maven 父工程
 frontend/                Vue 3 + Vite + Element Plus + UnoCSS
   src/request/           axios 封装，统一 /annual-meetings 入口与响应解包
   src/api/               年会业务接口定义
+sql/                     MongoDB 建库建表脚本（docker 启动时自动执行，幂等）
 deploy/nginx/            站点配置（静态资源 + /annual-meetings 反向代理）
-docker-compose.dev.yml   本地依赖：MongoDB
+docker-compose.dev.yml   本地依赖：MongoDB + 一次性建库建表
 docker-compose.prod.yml  完整形态：MongoDB + backend + nginx(前端)
 ```
 
@@ -36,6 +37,7 @@ docker-compose.prod.yml  完整形态：MongoDB + backend + nginx(前端)
 
 ```powershell
 # 1. 依赖服务：MongoDB，默认连接 mongodb://localhost:27017/annual_meeting
+#    首次启动自动建库/建表；已有库表则跳过，脚本见 sql/README.md
 docker compose -f docker-compose.dev.yml up -d
 
 # 2. 后端，端口 8080
