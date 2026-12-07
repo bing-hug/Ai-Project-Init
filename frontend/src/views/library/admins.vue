@@ -9,7 +9,6 @@ import {
 } from '@/api/annual'
 import type { AdminAccount, AdminRole } from '@/types/annual'
 import { formatDateTime } from '@/utils/datetime'
-import AdminShell from './components/AdminShell.vue'
 
 const list = ref<AdminAccount[]>([])
 const loading = ref(true)
@@ -92,7 +91,6 @@ onMounted(load)
 </script>
 
 <template>
-  <AdminShell>
     <div class="flex items-end justify-between">
       <div>
         <div class="page-kicker">ADMINS</div>
@@ -188,5 +186,4 @@ onMounted(load)
         <el-button type="primary" @click="submitReset">确认重置</el-button>
       </template>
     </el-dialog>
-  </AdminShell>
 </template>

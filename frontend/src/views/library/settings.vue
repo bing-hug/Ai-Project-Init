@@ -7,7 +7,6 @@ import {
   saveAiProvider
 } from '@/api/annual'
 import type { AiConfig, AiProvider } from '@/types/annual'
-import AdminShell from './components/AdminShell.vue'
 import ProviderCard from './components/ProviderCard.vue'
 import ProviderFormDialog from './components/ProviderFormDialog.vue'
 import ProviderHero from './components/ProviderHero.vue'
@@ -108,7 +107,6 @@ onMounted(load)
 </script>
 
 <template>
-  <AdminShell>
     <div class="flex items-end justify-between">
       <div>
         <div class="page-kicker">AI SERVICE</div>
@@ -166,5 +164,4 @@ onMounted(load)
       @update:open="dialogOpen = $event"
       @submit="submit"
     />
-  </AdminShell>
 </template>

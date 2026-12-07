@@ -32,10 +32,21 @@ const handleRequestError = (error: unknown) => {
       showError('网络开小差啦，请稍后重试~')
     } else {
       if (typedError.response?.status === 401) {
-        localStorage.removeItem('annual-meeting-token')
-        localStorage.removeItem('annual-meeting-user')
-        if (location.hash.indexOf('#/admin') === 0) {
-          location.hash = '#/admin/login'
+        const sentToken = String(
+          typedError.config?.headers?.get?.('Authorization') || ''
+        ).replace(/^Bearer\s+/i, '')
+        const currentToken =
+          localStorage.getItem('annual-meeting-token') || ''
+        // 旧标签页/旧会话的 401 不能清掉刚登录的新 token，否则首次登录会被踢回登录页
+        if (sentToken && currentToken && sentToken !== currentToken) {
+          return Promise.reject(error)
+        }
+        if (sentToken && sentToken === currentToken) {
+          localStorage.removeItem('annual-meeting-token')
+          localStorage.removeItem('annual-meeting-user')
+          if (location.hash.indexOf('#/admin') === 0) {
+            location.hash = '#/admin/login'
+          }
         }
       }
       const apiMessage = typedError.response?.data?.msg

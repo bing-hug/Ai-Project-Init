@@ -32,14 +32,14 @@ const emit = defineEmits<{
     </el-table-column>
     <el-table-column label="签到时间" width="155">
       <template v-slot:default="{ row }">
-        <span class="tabular-nums !whitespace-nowrap text-12">{{
+        <span class="tabular-nums !whitespace-nowrap font-12">{{
           row.signed ? formatDateTime(row.signedAt) : ''
         }}</span>
       </template>
     </el-table-column>
     <el-table-column label="预约时间" width="155">
       <template v-slot:default="{ row }">
-        <span class="tabular-nums !whitespace-nowrap text-12">{{ formatDateTime(row.createdAt) }}</span>
+        <span class="tabular-nums !whitespace-nowrap font-12">{{ formatDateTime(row.createdAt) }}</span>
       </template>
     </el-table-column>
     <el-table-column label="操作" width="160" align="right">

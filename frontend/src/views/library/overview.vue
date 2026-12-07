@@ -2,7 +2,6 @@
 import { fetchBookings, fetchEvents, fetchPosters } from '@/api/annual'
 import type { BookingItem, EventItem } from '@/types/annual'
 import { formatDateTime } from '@/utils/datetime'
-import AdminShell from './components/AdminShell.vue'
 import StatCard from './components/StatCard.vue'
 import EventPicker from './components/EventPicker.vue'
 import OverviewHero from './components/OverviewHero.vue'
@@ -66,7 +65,6 @@ onMounted(load)
 </script>
 
 <template>
-  <AdminShell>
     <div class="flex items-end justify-between">
       <div>
         <div class="page-kicker">OVERVIEW</div>
@@ -166,5 +164,4 @@ onMounted(load)
     <div v-else class="mt-24 card-base px-24 py-40 text-center text-meta">
       还没有场次，先去场次管理新建一场
     </div>
-  </AdminShell>
 </template>

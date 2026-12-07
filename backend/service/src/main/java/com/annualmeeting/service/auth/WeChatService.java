@@ -1,7 +1,7 @@
 package com.annualmeeting.service.auth;
 
 import com.annualmeeting.service.common.BizException;
-import com.annualmeeting.service.config.AppProps;
+import com.annualmeeting.service.common.PublicAddress;
 import com.annualmeeting.service.config.WeChatProps;
 import com.annualmeeting.service.event.EventService;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -32,7 +32,6 @@ public class WeChatService {
     private static final String SCENE_GALLERY = "gallery";
 
     private final WeChatProps props;
-    private final AppProps appProps;
     private final JwtService jwt;
     private final EventService eventService;
     private final ObjectMapper mapper = new ObjectMapper();
@@ -40,9 +39,8 @@ public class WeChatService {
             .connectTimeout(Duration.ofSeconds(10))
             .build();
 
-    public WeChatService(WeChatProps props, AppProps appProps, JwtService jwt, EventService eventService) {
+    public WeChatService(WeChatProps props, JwtService jwt, EventService eventService) {
         this.props = props;
-        this.appProps = appProps;
         this.jwt = jwt;
         this.eventService = eventService;
     }
@@ -66,7 +64,7 @@ public class WeChatService {
         if (isBlank(props.appId()) || isBlank(props.appSecret())) {
             throw BizException.badRequest("微信授权尚未配置，请联系管理员");
         }
-        String callback = trimTrailingSlash(props.apiPublicBaseUrl())
+        String callback = trimTrailingSlash(PublicAddress.resolve(props.apiPublicBaseUrl()))
                 + "/annual-meetings?cmd=wechat&mode=callback&eventId=" + encode(eventId)
                 + "&scene=" + encode(safeScene)
                 + "&tab=" + encode(safeTab)
@@ -143,22 +141,22 @@ public class WeChatService {
         }
     }
 
+    /** 回跳地址必须与二维码同源：localhost 统一解析成局域网 IP，手机才能打开。 */
     private String frontendRedirect(String eventId, String scene, String tab, String posterId,
             String claim, String visitorToken) {
-        String base = trimTrailingSlash(appProps.publicBaseUrl());
         if (SCENE_PHOTO.equals(scene)) {
-            return base + "/#/kiosk/photo?eventId=" + encode(eventId)
-                    + "&mode=mobile&visitorToken=" + encode(visitorToken);
+            return eventService.publicUrl("/#/kiosk/photo?eventId=" + encode(eventId)
+                    + "&mode=mobile&visitorToken=" + encode(visitorToken));
         }
         if (SCENE_GALLERY.equals(scene)) {
-            return base + "/#/gallery?eventId=" + encode(eventId)
+            return eventService.publicUrl("/#/gallery?eventId=" + encode(eventId)
                     + "&tab=" + encode(tab)
                     + "&visitorToken=" + encode(visitorToken)
                     + queryIfPresent("posterId", posterId)
-                    + queryIfPresent("claim", claim);
+                    + queryIfPresent("claim", claim));
         }
-        return base + "/#/booking?eventId=" + encode(eventId)
-                + "&visitorToken=" + encode(visitorToken);
+        return eventService.publicUrl("/#/booking?eventId=" + encode(eventId)
+                + "&visitorToken=" + encode(visitorToken));
     }
 
     private String queryIfPresent(String name, String value) {

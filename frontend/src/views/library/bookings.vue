@@ -7,7 +7,6 @@ import {
   removeBooking
 } from '@/api/annual'
 import type { BookingItem, BookingPage, EventItem } from '@/types/annual'
-import AdminShell from './components/AdminShell.vue'
 import EventPicker from './components/EventPicker.vue'
 import BookingDetailDrawer from './components/BookingDetailDrawer.vue'
 import BookingTable from './components/BookingTable.vue'
@@ -110,7 +109,6 @@ onMounted(loadEvents)
 </script>
 
 <template>
-  <AdminShell>
     <div class="flex items-end justify-between">
       <div>
         <div class="page-kicker">GUESTS</div>
@@ -176,5 +174,4 @@ onMounted(loadEvents)
       :detail="detail"
       @update:open="drawerOpen = $event"
     />
-  </AdminShell>
 </template>

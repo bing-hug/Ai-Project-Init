@@ -1,6 +1,7 @@
 import { fetchAssets, fetchEvent, fetchWechatOauthUrl } from '@/api/annual'
 import type { EventItem, KioskAsset } from '@/types/annual'
 import { buildGalleryUrl, buildQrImage } from '@/utils/gallery'
+import { followVisitorAuthUrl } from '@/utils/visitorAuth'
 import { describePosterError } from './kioskPosterText'
 import { useKioskCamera } from './useKioskCamera'
 import { useKioskPoster } from './useKioskPoster'
@@ -137,7 +138,11 @@ export function useKioskPhoto() {
       redirecting.value = true
       try {
         const result = await fetchWechatOauthUrl(eventId, 'photo')
-        window.location.replace(result.url)
+        const token = await followVisitorAuthUrl(result.url, router)
+        if (token) {
+          visitorToken.value = token
+          redirecting.value = false
+        }
       } catch {
         redirecting.value = false
         loadError.value = '微信授权未完成，请重新打开拍照二维码'

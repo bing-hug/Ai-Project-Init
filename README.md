@@ -50,19 +50,18 @@ npm install
 npm run dev
 ```
 
-- 前端访问：<https://localhost:5170>
-- 健康检查：<https://localhost:5170/annual-meetings?cmd=system&mode=health>（经代理）或 <http://localhost:8080/annual-meetings?cmd=system&mode=health>（直连）
+- 前端访问：<http://localhost:5170>
+- 健康检查：<http://localhost:5170/annual-meetings?cmd=system&mode=health>（经代理）或 <http://localhost:8080/annual-meetings?cmd=system&mode=health>（直连）
 - 代理目标由 `frontend/.env` 的 `VITE_API_PROXY_TARGET` 控制，默认 `http://localhost:8080`
 - 上传原图与生成海报固定存放在 `backend/service/data/uploads`；相对 `APP_STORAGE_ROOT` 不再随启动目录变化，IDE、`mvn spring-boot:run` 与 jar 启动都写同一处
 
-### 本地 HTTPS（核销摄像头）
+### 本地 HTTP 与摄像头
 
-Vite 已通过 `@vitejs/plugin-basic-ssl` 开启 HTTPS，直接运行 `npm run dev` 即可。
+开发服务器默认是 HTTP，预约二维码使用 `http://<本机局域网IP>:5170`，手机扫码可直接打开预约页。
 
-- 访问 `https://<本机局域网IP>:5170`
-- 首次打开会提示自签证书不安全，点「高级 → 继续访问」即可
-- 这是开发服务器方案；生产部署仍需给 Nginx 配正式证书
-- 之前复制的 `http://` 核销链接和已下载二维码需要重新生成
+- 摄像头（打卡/核销）在 `localhost` 下可用；手机通过局域网 IP 打开时，浏览器要求 HTTPS 才允许调用摄像头。
+- 需要在手机上用摄像头时，在 `frontend/vite.config.ts` 恢复 `basicSsl` 的导入与调用，并把 `APP_PUBLIC_BASE_URL` 设为 `https://localhost:5170`，重启前后端。自签证书首次访问需手动信任。
+- 生产部署由 Nginx 配正式证书，`APP_PUBLIC_BASE_URL` 改成实际 HTTPS 域名。
 
 ## 构建与部署（Nginx 同源）
 

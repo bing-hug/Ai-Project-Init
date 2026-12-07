@@ -8,7 +8,6 @@ import {
 } from '@/api/annual'
 import type { EventItem, PosterItem } from '@/types/annual'
 import { usePosterAiDialog } from '@/hooks/usePosterAiDialog'
-import AdminShell from './components/AdminShell.vue'
 import EventPicker from './components/EventPicker.vue'
 import AiInputDialog from './components/AiInputDialog.vue'
 import PosterCard from './components/PosterCard.vue'
@@ -93,7 +92,6 @@ onMounted(loadEvents)
 </script>
 
 <template>
-  <AdminShell>
     <div class="flex items-end justify-between">
       <div>
         <div class="page-kicker">GALLERY</div>
@@ -157,5 +155,4 @@ onMounted(loadEvents)
       @copy-json="copyJson"
       @download-source="downloadSource"
     />
-  </AdminShell>
 </template>

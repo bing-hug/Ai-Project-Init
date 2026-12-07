@@ -7,7 +7,6 @@ import {
   saveAsset
 } from '@/api/annual'
 import type { KioskAsset, KioskAssetKind } from '@/types/annual'
-import AdminShell from './components/AdminShell.vue'
 
 const tab = ref<KioskAssetKind>('OUTFIT')
 const list = ref<KioskAsset[]>([])
@@ -132,7 +131,6 @@ onMounted(load)
 </script>
 
 <template>
-  <AdminShell>
     <div class="flex items-end justify-between">
       <div>
         <div class="page-kicker">STYLE LIBRARY</div>
@@ -271,5 +269,4 @@ onMounted(load)
         </el-button>
       </template>
     </el-dialog>
-  </AdminShell>
 </template>

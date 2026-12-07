@@ -9,6 +9,7 @@ import {
 import type { BookingResult, EventItem } from '@/types/annual'
 import { formatTimeRange } from '@/utils/datetime'
 import { readLocalBooking, saveLocalBooking } from '@/hooks/useLocalBooking'
+import { followVisitorAuthUrl } from '@/utils/visitorAuth'
 
 const route = useRoute()
 const router = useRouter()
@@ -87,7 +88,12 @@ async function loadEvent(): Promise<void> {
     redirecting.value = true
     try {
       const result = await fetchWechatOauthUrl(eventId)
-      window.location.replace(result.url)
+      const token = await followVisitorAuthUrl(result.url, router)
+      if (token) {
+        visitorToken.value = token
+        redirecting.value = false
+        await loadEvent()
+      }
       return
     } catch {
       redirecting.value = false
@@ -183,7 +189,10 @@ onMounted(loadEvent)
     </div>
 
     <div class="px-16 -mt-16">
-      <div v-if="loading || redirecting" class="card-base px-20 py-32 text-center text-meta">
+      <div
+        v-if="loading || redirecting"
+        class="card-base px-20 py-32 text-center text-meta"
+      >
         {{ redirecting ? '正在打开微信授权' : '加载中' }}
       </div>
 
@@ -210,10 +219,7 @@ onMounted(loadEvent)
           <div class="font-20 font-semibold leading-28 text-ink">
             {{ existing ? '修改预约资料' : '填写信息' }}
           </div>
-          <div
-            v-if="existing"
-            class="mt-4 font-12 leading-18 text-muted"
-          >
+          <div v-if="existing" class="mt-4 font-12 leading-18 text-muted">
             签到前可以修改，签到后资料将锁定
           </div>
 

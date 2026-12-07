@@ -1,6 +1,7 @@
 import { ElMessage } from 'element-plus'
 import { claimPoster, fetchGallery, fetchWechatOauthUrl } from '@/api/annual'
 import type { GalleryItem } from '@/types/annual'
+import { followVisitorAuthUrl } from '@/utils/visitorAuth'
 
 type GalleryTab = 'mine' | 'all'
 
@@ -42,7 +43,19 @@ export function usePosterGallery() {
         ...(posterId ? { posterId } : {}),
         ...(claim ? { claim } : {})
       })
-      window.location.replace(result.url)
+      const token = await followVisitorAuthUrl(result.url, router)
+      if (token) {
+        visitorToken.value = token
+        redirecting.value = false
+        if (claim && !claimDone) {
+          claimDone = true
+          await claimIfNeeded()
+          if (redirecting.value) {
+            return
+          }
+        }
+        await loadPage(true)
+      }
     } catch {
       redirecting.value = false
       error.value = '微信授权未完成，请重新打开海报列表'

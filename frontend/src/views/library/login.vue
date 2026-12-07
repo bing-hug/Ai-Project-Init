@@ -9,6 +9,9 @@ const form = reactive({ username: '', password: '' })
 const loading = ref(false)
 
 async function submit(): Promise<void> {
+  if (loading.value) {
+    return
+  }
   if (!form.username.trim() || !form.password) {
     ElMessage.warning('请输入账号与密码')
     return
@@ -18,7 +21,11 @@ async function submit(): Promise<void> {
     const result = await login(form.username.trim(), form.password)
     saveSession(result.token, { username: result.username, role: result.role })
     const redirect = String(route.query.redirect || '/admin')
-    router.replace(redirect)
+    const target =
+      redirect.startsWith('/') && redirect !== '/admin/login'
+        ? redirect
+        : '/admin'
+    await router.replace(target)
   } finally {
     loading.value = false
   }
@@ -83,15 +90,14 @@ async function submit(): Promise<void> {
               placeholder="请输入密码"
               show-password
               autocomplete="current-password"
-              @keyup.enter="submit"
             />
           </el-form-item>
           <el-button
             class="mt-8 w-full"
             type="primary"
             size="large"
+            native-type="submit"
             :loading="loading"
-            @click="submit"
           >
             登录
           </el-button>

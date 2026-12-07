@@ -4,7 +4,6 @@ import { downloadBookingQr, downloadPhotoQr, fetchEvents } from '@/api/annual'
 import type { EventItem } from '@/types/annual'
 import { copyText } from '@/utils/clipboard'
 import { formatTimeRange } from '@/utils/datetime'
-import AdminShell from './components/AdminShell.vue'
 import EventFormDialog from './components/EventFormDialog.vue'
 
 const events = ref<EventItem[]>([])
@@ -87,7 +86,6 @@ onMounted(load)
 </script>
 
 <template>
-  <AdminShell>
     <div class="flex items-end justify-between">
       <div>
         <div class="page-kicker">EVENTS</div>
@@ -174,5 +172,4 @@ onMounted(load)
         <el-button type="primary" @click="copyLink">复制链接</el-button>
       </template>
     </el-dialog>
-  </AdminShell>
 </template>
